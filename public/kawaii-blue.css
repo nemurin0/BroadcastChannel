@@ -255,19 +255,20 @@ header form:has(input) {
 header form:has(input)::before {
   content: "" !important;
   position: absolute !important;
-  right: calc(100% + 12px) !important;
-  top: 50% !important;
-  transform: translateY(-50%) !important;
-  width: 148px !important;
-  height: 44px !important;
+  right: calc(100% + 14px) !important;
+  bottom: -2px !important;
+  top: auto !important;
+  transform: none !important;
+  width: 296px !important;
+  height: 92px !important;
   background:
-    url("/deco.gif") right 0 center / 44px 44px no-repeat,
-    url("/deco2.gif") right 52px center / 44px 44px no-repeat,
-    url("/deco3.gif") right 104px center / 44px 44px no-repeat !important;
+    url("/deco.gif") right 0 bottom / 92px 92px no-repeat,
+    url("/deco2.gif") right 102px bottom / 92px 92px no-repeat,
+    url("/deco3.gif") right 204px bottom / 92px 92px no-repeat !important;
   pointer-events: none !important;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   header form:has(input)::before {
     display: none !important;
   }
