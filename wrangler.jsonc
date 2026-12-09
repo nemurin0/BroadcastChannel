@@ -17,8 +17,7 @@
   },
   "observability": {
     "enabled": true
-  }
-"name": "broadcastchannel",
+  },
 "kv_namespaces": [
   {
     "binding": "SESSION",
