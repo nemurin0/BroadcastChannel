@@ -273,3 +273,6 @@ header form:has(input)::before {
     display: none !important;
   }
 }
+header {
+  background: url("/header-bg.jpg") center / 100% 100% no-repeat !important;
+}
