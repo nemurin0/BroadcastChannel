@@ -1,26 +1,14 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "broadcastchannel",
-  // Astro's Cloudflare adapter rewrites this to dist/server/wrangler.json after build.
-  "main": "@astrojs/cloudflare/entrypoints/server",
   "compatibility_date": "2026-06-13",
-  "compatibility_flags": [
-    "nodejs_compat"
-  ],
-  "keep_vars": true,
-  "cache": {
-    "enabled": true
-  },
   "assets": {
-    "binding": "ASSETS",
-    "directory": "./dist"
+    "binding": "ASSETS"
   },
-  "observability": {
-    "enabled": true
-  },
-"kv_namespaces": [
-  {
-    "binding": "SESSION",
-    "id": "c299eb141d644b188d501f1ccafa3cfa"
-  }
-]}
+  "kv_namespaces": [
+    {
+      "binding": "SESSION",
+      "id": "c299eb141d644b188d501f1ccafa3cfa"
+    }
+  ]
+}
