@@ -248,23 +248,27 @@ blockquote {
     padding: 12px 14px !important;
   }
 }
-header {
+header form:has(input) {
   position: relative !important;
 }
 
-header::after {
-  content: "";
-  position: absolute;
-  top: 14px;
-  right: 24px;
-  width: 96px;
-  height: 96px;
-  background: url("/deco.gif") no-repeat center / contain;
-  pointer-events: none;
+header form:has(input)::before {
+  content: "" !important;
+  position: absolute !important;
+  right: calc(100% + 12px) !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 148px !important;
+  height: 44px !important;
+  background:
+    url("/deco.gif") right 0 center / 44px 44px no-repeat,
+    url("/deco2.gif") right 52px center / 44px 44px no-repeat,
+    url("/deco3.gif") right 104px center / 44px 44px no-repeat !important;
+  pointer-events: none !important;
 }
 
-@media (max-width: 767px) {
-  header::after {
-    display: none;
+@media (max-width: 900px) {
+  header form:has(input)::before {
+    display: none !important;
   }
 }
