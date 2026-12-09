@@ -248,3 +248,23 @@ blockquote {
     padding: 12px 14px !important;
   }
 }
+header {
+  position: relative !important;
+}
+
+header::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  right: 24px;
+  width: 96px;
+  height: 96px;
+  background: url("/deco.gif") no-repeat center / contain;
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  header::after {
+    display: none;
+  }
+}
