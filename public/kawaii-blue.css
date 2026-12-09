@@ -256,7 +256,7 @@ header form:has(input)::before {
   content: "" !important;
   position: absolute !important;
   right: calc(100% + 14px) !important;
-  bottom: -2px !important;
+  bottom: -16px !important;
   top: auto !important;
   transform: none !important;
   width: 296px !important;
