@@ -274,5 +274,5 @@ header form:has(input)::before {
   }
 }
 header {
-  background: #FFF url("/header-bg.jpeg") center / 100% 100% no-repeat !important;
+  background: #FFF url("/header-bg.jpeg") center / cover no-repeat !important;
 }
