@@ -10,5 +10,11 @@
       "binding": "SESSION",
       "id": "c299eb141d644b188d501f1ccafa3cfa"
     }
+  ],
+  "routes": [
+    {
+      "pattern": "blog.kaori2002.dpdns.org",
+      "custom_domain": true
+    }
   ]
 }
