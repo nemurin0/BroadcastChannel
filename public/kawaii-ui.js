@@ -14,16 +14,15 @@
   };
 
   function enhanceUI() {
-    // 1. 替换搜索框放大镜与提交按钮为粗线条现代圆角图标
-    const form = document.querySelector('header form');
-    if (form) {
-      const btn = form.querySelector('button');
+    // 1. 遍历页面中所有搜索表单（同时覆盖手机端和桌面端）
+    document.querySelectorAll('header form').forEach(form => {
+      const btn = form.querySelector('button[type="submit"], button');
       if (btn) btn.innerHTML = ICONS.enter;
       const searchSvg = form.querySelector('svg:not(button svg)');
       if (searchSvg) searchSvg.outerHTML = ICONS.search;
-    }
+    });
 
-    // 2. 在 My Channel 右侧添加刷新按钮（兼容 li 列表结构以保持等距）
+    // 2. 在 My Channel 右侧添加刷新按钮
     const nav = document.querySelector('header nav');
     if (nav && !document.getElementById('kawaii-refresh-btn')) {
       const refreshBtn = document.createElement('button');
