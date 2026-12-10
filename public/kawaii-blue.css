@@ -312,35 +312,34 @@ blockquote * {
   color: #3A6EA5 !important;
   opacity: 1 !important;
 }
-/* 1. 搜索框内放大镜与圆形回车按钮 */
-header form:has(input) svg {
-  width: 17px !important;
-  height: 17px !important;
-  stroke-width: 2.6 !important;
-}
-
-header form:has(input) button {
-  width: 30px !important;
-  height: 30px !important;
-  min-width: 30px !important;
-  padding: 0 !important;
-  border-radius: 50% !important;
+/* 1. 左侧导航按钮与刷新按钮统一为 38px 高度、水平居中且间距一致 */
+header nav {
   display: inline-flex !important;
   align-items: center !important;
-  justify-content: center !important;
-  flex-shrink: 0 !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
 }
 
-/* 2. 左侧导航区新增的圆形刷新按钮 */
+header nav > * {
+  margin: 0 !important;
+}
+
+header nav a,
 #kawaii-refresh-btn {
-  width: 34px !important;
-  height: 34px !important;
-  min-width: 34px !important;
-  padding: 0 !important;
-  border-radius: 50% !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  box-sizing: border-box !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
+  vertical-align: middle !important;
+}
+
+#kawaii-refresh-btn {
+  width: 38px !important;
+  min-width: 38px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
   cursor: pointer !important;
 }
 
@@ -353,6 +352,53 @@ header form:has(input) button {
 
 #kawaii-refresh-btn.is-spinning svg {
   transform: rotate(360deg) !important;
+}
+
+/* 2. 搜索框往左收进边框内，并与左侧按钮（38px）高度水平对齐 */
+header > div:has(nav):has(form),
+header:has(> nav):has(> form) {
+  align-items: center !important;
+}
+
+header form:has(input) {
+  position: relative !important;
+  right: auto !important;
+  transform: none !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  max-height: 38px !important;
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  align-self: center !important;
+  margin: 0 14px 0 0 !important;
+  padding: 0 5px 0 14px !important;
+  max-width: calc(100% - 14px) !important;
+}
+
+header form:has(input) input {
+  height: 100% !important;
+  line-height: 34px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+header form:has(input) svg {
+  width: 16px !important;
+  height: 16px !important;
+  stroke-width: 2.6 !important;
+}
+
+header form:has(input) button {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
 }
 
 /* 3. 底部翻页按键改为正圆形 + 粗线条图标 */
@@ -394,7 +440,7 @@ a[rel="next"]:hover svg {
   color: #FFF !important;
 }
 
-/* 4. 右上角社交媒体图标按钮改为正圆 + 宝宝蓝悬停提示气泡（消除黑框） */
+/* 4. 右上角社交媒体图标按钮改为正圆 + 宝宝蓝悬停提示气泡 */
 header a:not(nav a):has(> svg:only-child),
 header button:not(form button):not(#kawaii-refresh-btn):has(> svg:only-child) {
   width: 34px !important;
