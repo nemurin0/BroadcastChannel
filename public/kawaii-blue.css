@@ -573,51 +573,13 @@ header .tooltip {
   color: #FFFFFF !important;
   border-radius: 99px !important;
 }
-/* === 手机端搜索按钮高对比显形 + 搜索栏展开适配 + 三个大耳狗移动端展示 === */
+/* === 移动端常驻完整搜索栏 + 三个大耳狗上下整齐排版 === */
 
-/* 1. 手机端折叠搜索触发按钮：改为高对比白底正圆 + 深钢蓝加粗图标，避免融进蓝色背景 */
-header button:not(form button):not(#kawaii-refresh-btn),
-header summary:has(svg),
-header label:not(form label):has(svg) {
-  width: 36px !important;
-  height: 36px !important;
-  min-width: 36px !important;
-  padding: 0 !important;
-  border-radius: 50% !important;
-  background: #FFFFFFF5 !important;
-  border: 2px solid #FFFFFF !important;
-  color: #3A6EA5 !important;
-  box-shadow: 0 2px 8px rgba(58, 110, 165, 0.25) !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  cursor: pointer !important;
-  transition: background-color 0.2s ease, color 0.2s ease !important;
-}
-
-header button:not(form button):not(#kawaii-refresh-btn) svg,
-header summary:has(svg) svg,
-header label:not(form label):has(svg) svg {
-  width: 17px !important;
-  height: 17px !important;
-  stroke-width: 2.6 !important;
-  color: currentColor !important;
-}
-
-header button:not(form button):not(#kawaii-refresh-btn):hover,
-header button:not(form button):not(#kawaii-refresh-btn):active,
-header summary:has(svg):hover,
-header label:not(form label):has(svg):hover {
-  background: #64B5F6 !important;
-  border-color: #64B5F6 !important;
-  color: #FFFFFF !important;
-}
-
-/* 2. 平板与手机端（960px 以下）：隐藏桌面搜索框旁的大耳狗，改在页头底边正中展示缩小版 */
+/* 1. 平板与手机端（960px 以下）：三个大耳狗移至页头底边正中，与上方搜索栏留出 14px 间距 */
 @media (max-width: 960px) {
   header {
     position: relative !important;
-    padding-bottom: 68px !important;
+    padding-bottom: 78px !important;
   }
 
   header form:has(input)::before {
@@ -631,23 +593,60 @@ header label:not(form label):has(svg):hover {
     left: 50% !important;
     bottom: 0 !important;
     transform: translateX(-50%) !important;
-    width: 184px !important;
-    height: 56px !important;
+    width: 216px !important;
+    height: 64px !important;
     background:
-      url("/deco.gif") right 0 bottom / 56px 56px no-repeat,
-      url("/deco2.gif") right 64px bottom / 56px 56px no-repeat,
-      url("/deco3.gif") right 128px bottom / 56px 56px no-repeat !important;
+      url("/deco.gif") right 0 bottom / 64px 64px no-repeat,
+      url("/deco2.gif") right 76px bottom / 64px 64px no-repeat,
+      url("/deco3.gif") right 152px bottom / 64px 64px no-repeat !important;
     pointer-events: none !important;
     z-index: 1 !important;
   }
 }
 
-/* 3. 手机窄屏（767px 以下）：展开后的搜索栏自动撑满整行，导航胶囊间距更紧凑 */
-@media (max-width: 767px) {
-  header form:has(input) {
+/* 2. 手机窄屏（768px 以下）：隐藏折叠搜索图标，常驻展开整行白色胶囊搜索栏 */
+@media (max-width: 768px) {
+  .kawaii-mobile-search-toggle,
+  .kawaii-mobile-hidden-search {
+    display: none !important;
+  }
+
+  .kawaii-mobile-search-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    width: 100% !important;
+    row-gap: 12px !important;
+  }
+
+  .kawaii-mobile-search-wrap {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    flex: 1 0 100% !important;
     width: 100% !important;
     max-width: 100% !important;
-    margin: 10px 0 0 0 !important;
+    margin: 12px 0 0 0 !important;
+    padding: 0 !important;
+  }
+
+  .kawaii-mobile-search-row > .kawaii-mobile-search-wrap {
+    margin-top: 0 !important;
+  }
+
+  header form.kawaii-mobile-primary-search {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    flex: 1 0 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 12px 0 0 0 !important;
+  }
+
+  .kawaii-mobile-search-row > form.kawaii-mobile-primary-search,
+  .kawaii-mobile-search-wrap > form.kawaii-mobile-primary-search {
+    margin-top: 0 !important;
   }
 
   header :has(> #kawaii-refresh-btn):not(:has(form)),
