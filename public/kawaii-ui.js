@@ -14,13 +14,44 @@
   };
 
   function enhanceUI() {
-    // 1. 遍历页面中所有搜索表单（同时覆盖手机端和桌面端）
-    document.querySelectorAll('header form').forEach(form => {
+    // 1. 替换所有搜索表单图标，并标记手机端常驻显示的主搜索栏（防止双搜索框重复）
+    const forms = Array.from(document.querySelectorAll('header form'));
+    forms.forEach(form => {
       const btn = form.querySelector('button[type="submit"], button');
       if (btn) btn.innerHTML = ICONS.enter;
       const searchSvg = form.querySelector('svg:not(button svg)');
       if (searchSvg) searchSvg.outerHTML = ICONS.search;
     });
+
+    if (forms.length > 0) {
+      const primaryForm = forms[forms.length - 1];
+      primaryForm.classList.add('kawaii-mobile-primary-search');
+
+      let cur = primaryForm.parentElement;
+      while (cur && cur.tagName !== 'HEADER') {
+        if (cur.querySelector('nav')) {
+          cur.classList.add('kawaii-mobile-search-row');
+        } else {
+          cur.classList.add('kawaii-mobile-search-wrap');
+        }
+        cur = cur.parentElement;
+      }
+
+      forms.slice(0, -1).forEach(f => {
+        f.classList.add('kawaii-mobile-hidden-search');
+        const details = f.closest('details');
+        if (details) details.classList.add('kawaii-mobile-hidden-search');
+      });
+
+      if (forms.length === 1) {
+        const details = primaryForm.closest('details');
+        if (details) {
+          details.setAttribute('open', '');
+          const summary = details.querySelector('summary');
+          if (summary) summary.classList.add('kawaii-mobile-search-toggle');
+        }
+      }
+    }
 
     // 2. 在 My Channel 右侧添加刷新按钮
     const nav = document.querySelector('header nav');
@@ -55,7 +86,26 @@
       }
     }
 
-    // 3. 翻页箭头
+    // 3. 标记手机端多余的折叠搜索触发按钮以便在移动端隐藏
+    document.querySelectorAll('header button:not(form button):not(#kawaii-refresh-btn), header label:not(form label), header summary').forEach(el => {
+      const meta = [
+        el.id,
+        typeof el.className === 'string' ? el.className : '',
+        el.getAttribute('aria-label') || '',
+        el.getAttribute('data-tip') || '',
+        el.getAttribute('title') || '',
+        el.getAttribute('aria-controls') || '',
+        el.getAttribute('for') || ''
+      ].join(' ').toLowerCase();
+      const hasSearchWord = /search|搜索/.test(meta);
+      const inSearchDetails = Boolean(el.closest('details') && el.closest('details').querySelector('form'));
+      const isHeaderSearchBtn = el.tagName === 'BUTTON' && Boolean(el.querySelector('svg')) && !el.closest('nav');
+      if (hasSearchWord || inSearchDetails || isHeaderSearchBtn) {
+        el.classList.add('kawaii-mobile-search-toggle');
+      }
+    });
+
+    // 4. 翻页箭头
     document.querySelectorAll('main nav a, main nav button, .pagination a, .pagination button, a[rel="prev"], a[rel="next"]').forEach(el => {
       const txt = (el.textContent || '').trim();
       const label = (el.getAttribute('aria-label') || '').toLowerCase();
@@ -67,7 +117,7 @@
       }
     });
 
-    // 4. 接管页头原生 title 属性为宝宝蓝提示气泡
+    // 5. 接管页头原生 title 属性为宝宝蓝提示气泡
     document.querySelectorAll('header [title]').forEach(el => {
       const t = el.getAttribute('title');
       if (t) {
@@ -76,7 +126,7 @@
       }
     });
 
-    // 5. 右上角社交图标全部替换为实心版
+    // 6. 右上角社交图标全部替换为实心版
     document.querySelectorAll('header a, header button').forEach(el => {
       const href = (el.getAttribute('href') || '').toLowerCase();
       const tip = (el.getAttribute('data-tip') || el.getAttribute('aria-label') || '').toLowerCase();
