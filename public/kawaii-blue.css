@@ -573,3 +573,96 @@ header .tooltip {
   color: #FFFFFF !important;
   border-radius: 99px !important;
 }
+/* === 手机端搜索按钮高对比显形 + 搜索栏展开适配 + 三个大耳狗移动端展示 === */
+
+/* 1. 手机端折叠搜索触发按钮：改为高对比白底正圆 + 深钢蓝加粗图标，避免融进蓝色背景 */
+header button:not(form button):not(#kawaii-refresh-btn),
+header summary:has(svg),
+header label:not(form label):has(svg) {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  background: #FFFFFFF5 !important;
+  border: 2px solid #FFFFFF !important;
+  color: #3A6EA5 !important;
+  box-shadow: 0 2px 8px rgba(58, 110, 165, 0.25) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  transition: background-color 0.2s ease, color 0.2s ease !important;
+}
+
+header button:not(form button):not(#kawaii-refresh-btn) svg,
+header summary:has(svg) svg,
+header label:not(form label):has(svg) svg {
+  width: 17px !important;
+  height: 17px !important;
+  stroke-width: 2.6 !important;
+  color: currentColor !important;
+}
+
+header button:not(form button):not(#kawaii-refresh-btn):hover,
+header button:not(form button):not(#kawaii-refresh-btn):active,
+header summary:has(svg):hover,
+header label:not(form label):has(svg):hover {
+  background: #64B5F6 !important;
+  border-color: #64B5F6 !important;
+  color: #FFFFFF !important;
+}
+
+/* 2. 平板与手机端（960px 以下）：隐藏桌面搜索框旁的大耳狗，改在页头底边正中展示缩小版 */
+@media (max-width: 960px) {
+  header {
+    position: relative !important;
+    padding-bottom: 68px !important;
+  }
+
+  header form:has(input)::before {
+    display: none !important;
+  }
+
+  header::after {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    left: 50% !important;
+    bottom: 0 !important;
+    transform: translateX(-50%) !important;
+    width: 184px !important;
+    height: 56px !important;
+    background:
+      url("/deco.gif") right 0 bottom / 56px 56px no-repeat,
+      url("/deco2.gif") right 64px bottom / 56px 56px no-repeat,
+      url("/deco3.gif") right 128px bottom / 56px 56px no-repeat !important;
+    pointer-events: none !important;
+    z-index: 1 !important;
+  }
+}
+
+/* 3. 手机窄屏（767px 以下）：展开后的搜索栏自动撑满整行，导航胶囊间距更紧凑 */
+@media (max-width: 767px) {
+  header form:has(input) {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 10px 0 0 0 !important;
+  }
+
+  header :has(> #kawaii-refresh-btn):not(:has(form)),
+  header :has(> li > #kawaii-refresh-btn) {
+    gap: 6px !important;
+  }
+
+  header nav a,
+  #kawaii-refresh-btn {
+    height: 36px !important;
+    min-height: 36px !important;
+  }
+
+  #kawaii-refresh-btn {
+    width: 36px !important;
+    min-width: 36px !important;
+  }
+}
