@@ -312,3 +312,144 @@ blockquote * {
   color: #3A6EA5 !important;
   opacity: 1 !important;
 }
+/* 1. 搜索框内放大镜与圆形回车按钮 */
+header form:has(input) svg {
+  width: 17px !important;
+  height: 17px !important;
+  stroke-width: 2.6 !important;
+}
+
+header form:has(input) button {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+
+/* 2. 左侧导航区新增的圆形刷新按钮 */
+#kawaii-refresh-btn {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+}
+
+#kawaii-refresh-btn svg {
+  width: 16px !important;
+  height: 16px !important;
+  stroke-width: 2.6 !important;
+  transition: transform 0.45s ease !important;
+}
+
+#kawaii-refresh-btn.is-spinning svg {
+  transform: rotate(360deg) !important;
+}
+
+/* 3. 底部翻页按键改为正圆形 + 粗线条图标 */
+main nav a,
+main nav button,
+.pagination a,
+.pagination button,
+a[rel="prev"],
+a[rel="next"] {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: #FFFFFFE6 !important;
+  border: 2px solid #FFF !important;
+  box-shadow: 0 2px 8px #90CAF933 !important;
+}
+
+main nav a:hover,
+main nav button:hover,
+.pagination a:hover,
+.pagination button:hover,
+a[rel="prev"]:hover,
+a[rel="next"]:hover {
+  background: #64B5F6 !important;
+  border-color: #64B5F6 !important;
+  color: #FFF !important;
+}
+
+main nav a:hover svg,
+main nav button:hover svg,
+.pagination a:hover svg,
+a[rel="prev"]:hover svg,
+a[rel="next"]:hover svg {
+  color: #FFF !important;
+}
+
+/* 4. 右上角社交媒体图标按钮改为正圆 + 宝宝蓝悬停提示气泡（消除黑框） */
+header a:not(nav a):has(> svg:only-child),
+header button:not(form button):not(#kawaii-refresh-btn):has(> svg:only-child) {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: #FFFFFFE6 !important;
+  border: 2px solid #FFF !important;
+  box-shadow: 0 2px 8px #90CAF933 !important;
+}
+
+header a:not(nav a):has(> svg:only-child):hover,
+header button:not(form button):not(#kawaii-refresh-btn):has(> svg:only-child):hover {
+  background: #64B5F6 !important;
+  border-color: #64B5F6 !important;
+  color: #FFF !important;
+}
+
+header a:not(nav a):has(> svg:only-child):hover svg,
+header button:not(form button):not(#kawaii-refresh-btn):has(> svg:only-child):hover svg {
+  color: #FFF !important;
+}
+
+header [data-tip],
+#kawaii-refresh-btn[data-tip] {
+  position: relative !important;
+}
+
+header [data-tip]:hover::after,
+#kawaii-refresh-btn[data-tip]:hover::after {
+  content: attr(data-tip) !important;
+  position: absolute !important;
+  top: calc(100% + 6px) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  background: #64B5F6 !important;
+  color: #FFFFFF !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  padding: 4px 10px !important;
+  border-radius: 99px !important;
+  white-space: nowrap !important;
+  box-shadow: 0 3px 10px rgba(100, 181, 246, 0.35) !important;
+  pointer-events: none !important;
+  z-index: 99 !important;
+}
+
+header [data-tooltip]::after,
+header .tooltip {
+  background: #64B5F6 !important;
+  color: #FFFFFF !important;
+  border-radius: 99px !important;
+}
