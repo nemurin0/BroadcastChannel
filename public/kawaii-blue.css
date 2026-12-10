@@ -312,14 +312,19 @@ blockquote * {
   color: #3A6EA5 !important;
   opacity: 1 !important;
 }
-/* 1. 左侧导航按钮与刷新按钮统一为 38px 高度，并强制等距间隔 */
-header nav,
-header nav > div,
-header nav > ul {
+/* 1. 左侧导航按钮与刷新按钮统一 38px 高度与 8px 等距间隔 */
+.kawaii-nav-list {
   display: inline-flex !important;
   align-items: center !important;
   flex-wrap: wrap !important;
   gap: 8px !important;
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.kawaii-nav-list > * {
+  margin: 0 !important;
 }
 
 header nav a,
@@ -353,18 +358,14 @@ header nav a,
   transform: rotate(360deg) !important;
 }
 
-/* 2. 将整个 form 统一为白色胶囊，确保放大镜、输入框与圆形回车键同步移动 */
-header > div:has(nav):has(form),
-header:has(> nav):has(> form) {
-  align-items: center !important;
-}
-
-header form:has(input) {
+/* 2. 搜索框内部图标与输入框统一收纳在白色胶囊内，并保留左侧 GIF 挂件可见 */
+header form.kawaii-search-form {
   position: relative !important;
-  right: auto !important;
+  inset: auto !important;
   transform: none !important;
+  overflow: visible !important;
   width: 240px !important;
-  max-width: calc(100% - 16px) !important;
+  max-width: calc(100% - 12px) !important;
   height: 38px !important;
   min-height: 38px !important;
   max-height: 38px !important;
@@ -372,29 +373,32 @@ header form:has(input) {
   display: inline-flex !important;
   align-items: center !important;
   align-self: center !important;
-  gap: 6px !important;
-  margin: 0 16px 0 0 !important;
-  padding: 0 4px 0 12px !important;
+  gap: 8px !important;
+  margin: 0 12px 0 0 !important;
+  padding: 0 5px 0 12px !important;
   background: #FFFFFFF2 !important;
   border: 2px solid #FFF !important;
   border-radius: 999px !important;
   box-shadow: 0 2px 10px #90CAF933 !important;
 }
 
-header form:has(input) > *:not(input):not(button) {
+header form.kawaii-search-form .kawaii-search-icon {
   position: static !important;
+  inset: auto !important;
   transform: none !important;
+  flex: 0 0 auto !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  flex-shrink: 0 !important;
+  color: #42A5F5 !important;
   margin: 0 !important;
+  padding: 0 !important;
 }
 
-header form:has(input) input {
+header form.kawaii-search-form input {
   position: static !important;
-  flex: 1 1 auto !important;
-  width: 100% !important;
+  flex: 1 1 0% !important;
+  width: 0 !important;
   min-width: 0 !important;
   height: 100% !important;
   line-height: 34px !important;
@@ -406,36 +410,38 @@ header form:has(input) input {
   outline: none !important;
 }
 
-header form:has(input) svg {
-  width: 16px !important;
-  height: 16px !important;
-  stroke-width: 2.6 !important;
-  flex-shrink: 0 !important;
-}
-
-header form:has(input) button {
+header form.kawaii-search-form .kawaii-search-submit {
   position: static !important;
+  inset: auto !important;
   transform: none !important;
+  flex: 0 0 auto !important;
   width: 28px !important;
   height: 28px !important;
   min-width: 28px !important;
   margin: 0 !important;
   padding: 0 !important;
+  border: none !important;
   border-radius: 50% !important;
   background: #E3F2FD !important;
   color: #3A6EA5 !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  flex-shrink: 0 !important;
   cursor: pointer !important;
 }
 
-header form:has(input) button:hover {
+header form.kawaii-search-form .kawaii-search-submit:hover {
   background: #64B5F6 !important;
   color: #FFF !important;
 }
 
+header form.kawaii-search-form svg {
+  position: static !important;
+  width: 16px !important;
+  height: 16px !important;
+  stroke-width: 2.6 !important;
+  flex-shrink: 0 !important;
+}
 /* 3. 底部翻页按键改为正圆形 + 粗线条图标 */
 main nav a,
 main nav button,
