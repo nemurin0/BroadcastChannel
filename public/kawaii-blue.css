@@ -286,3 +286,38 @@ header {
 header :is(nav, nav *, form, form *, button, button *) {
   text-shadow: none !important;
 }
+/* 消息内的普通超链接与“加粗+超链接”改为高对比深天蓝 */
+.post-content a,
+.post-content a:visited,
+.post-content a b,
+.post-content a strong,
+.post-content b a,
+.post-content strong a {
+  color: #1565C0 !important;
+  text-decoration: underline !important;
+  text-decoration-color: #90CAF9 !important;
+  text-underline-offset: 3px !important;
+}
+
+.post-content a:hover,
+.post-content a:hover b,
+.post-content a:hover strong,
+.post-content b a:hover,
+.post-content strong a:hover {
+  color: #0D47A1 !important;
+  text-decoration-color: #1565C0 !important;
+}
+
+/* 回复引用框内所有文字取消灰色与半透明，改为清晰深蓝 */
+blockquote,
+blockquote * {
+  color: #1E88E5 !important;
+  opacity: 1 !important;
+}
+
+blockquote b,
+blockquote strong,
+blockquote cite,
+blockquote a {
+  color: #6D8EA0 !important;
+}
