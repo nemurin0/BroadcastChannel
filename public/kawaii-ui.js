@@ -1,11 +1,11 @@
 (() => {
-  const svg = (d, size = 17, sw = 2.6) =>
+  const svg = (d, size = 17, sw = 2.7) =>
     `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 
   const ICONS = {
-    search: svg('<circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.2-4.2"/>', 16, 2.6),
-    enter: svg('<polyline points="9 10 4 15 9 20"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/>', 14, 2.6),
-    refresh: svg('<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>', 16, 2.6),
+    search: svg('<circle cx="10.5" cy="10.5" r="6.8"/><path d="m20 20-4.5-4.5"/>', 17, 2.7),
+    enter: svg('<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>', 15, 2.8),
+    refresh: svg('<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>', 17, 2.7),
     prev: svg('<polyline points="15 18 9 12 15 6"/>', 18, 2.8),
     next: svg('<polyline points="9 18 15 12 9 6"/>', 18, 2.8),
     rss: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6.18" cy="17.82" r="2.18"/><path d="M4 4.44v2.83c7.03 0 12.73 5.7 12.73 12.73h2.83c0-8.59-6.97-15.56-15.56-15.56zm0 5.66v2.83c3.9 0 7.07 3.17 7.07 7.07h2.83c0-5.47-4.43-9.9-9.9-9.9z"/></svg>',
@@ -14,27 +14,16 @@
   };
 
   function enhanceUI() {
-    // 1. 扁平化搜索框内部结构，彻底绑定放大镜、输入框与圆形回车键
+    // 1. 替换搜索框放大镜与提交按钮为粗线条现代圆角图标
     const form = document.querySelector('header form');
-    if (form && !form.classList.contains('kawaii-search-form')) {
-      const input = form.querySelector('input:not([type="hidden"])');
+    if (form) {
       const btn = form.querySelector('button');
-      const hiddens = Array.from(form.querySelectorAll('input[type="hidden"]'));
-      if (input) {
-        form.classList.add('kawaii-search-form');
-        const iconSpan = document.createElement('span');
-        iconSpan.className = 'kawaii-search-icon';
-        iconSpan.innerHTML = ICONS.search;
-
-        if (btn) {
-          btn.classList.add('kawaii-search-submit');
-          btn.innerHTML = ICONS.enter;
-        }
-        form.replaceChildren(...hiddens, iconSpan, input, ...(btn ? [btn] : []));
-      }
+      if (btn) btn.innerHTML = ICONS.enter;
+      const searchSvg = form.querySelector('svg:not(button svg)');
+      if (searchSvg) searchSvg.outerHTML = ICONS.search;
     }
 
-    // 2. 自动识别左侧按钮的真实父容器，将刷新按钮与其余按钮设为等距同级
+    // 2. 在 My Channel 右侧添加刷新按钮（兼容 li 列表结构以保持等距）
     const nav = document.querySelector('header nav');
     if (nav && !document.getElementById('kawaii-refresh-btn')) {
       const refreshBtn = document.createElement('button');
@@ -55,18 +44,15 @@
 
       if (myChannelLink) {
         const parent = myChannelLink.parentElement;
-        if (parent && parent.tagName === 'LI' && parent.parentElement) {
+        if (parent && parent.tagName === 'LI') {
           const li = document.createElement('li');
           li.appendChild(refreshBtn);
           parent.insertAdjacentElement('afterend', li);
-          parent.parentElement.classList.add('kawaii-nav-list');
         } else {
           myChannelLink.insertAdjacentElement('afterend', refreshBtn);
-          if (parent) parent.classList.add('kawaii-nav-list');
         }
       } else {
         nav.appendChild(refreshBtn);
-        nav.classList.add('kawaii-nav-list');
       }
     }
 
