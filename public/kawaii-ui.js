@@ -14,14 +14,27 @@
   };
 
   function enhanceUI() {
+    // 1. 扁平化搜索框内部结构，彻底绑定放大镜、输入框与圆形回车键
     const form = document.querySelector('header form');
-    if (form) {
+    if (form && !form.classList.contains('kawaii-search-form')) {
+      const input = form.querySelector('input:not([type="hidden"])');
       const btn = form.querySelector('button');
-      if (btn) btn.innerHTML = ICONS.enter;
-      const icons = form.querySelectorAll('svg');
-      if (icons.length > 1) icons[0].outerHTML = ICONS.search;
+      const hiddens = Array.from(form.querySelectorAll('input[type="hidden"]'));
+      if (input) {
+        form.classList.add('kawaii-search-form');
+        const iconSpan = document.createElement('span');
+        iconSpan.className = 'kawaii-search-icon';
+        iconSpan.innerHTML = ICONS.search;
+
+        if (btn) {
+          btn.classList.add('kawaii-search-submit');
+          btn.innerHTML = ICONS.enter;
+        }
+        form.replaceChildren(...hiddens, iconSpan, input, ...(btn ? [btn] : []));
+      }
     }
 
+    // 2. 自动识别左侧按钮的真实父容器，将刷新按钮与其余按钮设为等距同级
     const nav = document.querySelector('header nav');
     if (nav && !document.getElementById('kawaii-refresh-btn')) {
       const refreshBtn = document.createElement('button');
@@ -39,13 +52,25 @@
       const myChannelLink = links.find(a =>
         /my\s*channel/i.test((a.textContent || '').trim())
       );
+
       if (myChannelLink) {
-        myChannelLink.insertAdjacentElement('afterend', refreshBtn);
+        const parent = myChannelLink.parentElement;
+        if (parent && parent.tagName === 'LI' && parent.parentElement) {
+          const li = document.createElement('li');
+          li.appendChild(refreshBtn);
+          parent.insertAdjacentElement('afterend', li);
+          parent.parentElement.classList.add('kawaii-nav-list');
+        } else {
+          myChannelLink.insertAdjacentElement('afterend', refreshBtn);
+          if (parent) parent.classList.add('kawaii-nav-list');
+        }
       } else {
         nav.appendChild(refreshBtn);
+        nav.classList.add('kawaii-nav-list');
       }
     }
 
+    // 3. 翻页箭头
     document.querySelectorAll('main nav a, main nav button, .pagination a, .pagination button, a[rel="prev"], a[rel="next"]').forEach(el => {
       const txt = (el.textContent || '').trim();
       const label = (el.getAttribute('aria-label') || '').toLowerCase();
@@ -57,6 +82,7 @@
       }
     });
 
+    // 4. 接管页头原生 title 属性为宝宝蓝提示气泡
     document.querySelectorAll('header [title]').forEach(el => {
       const t = el.getAttribute('title');
       if (t) {
@@ -65,6 +91,7 @@
       }
     });
 
+    // 5. 右上角社交图标全部替换为实心版
     document.querySelectorAll('header a, header button').forEach(el => {
       const href = (el.getAttribute('href') || '').toLowerCase();
       const tip = (el.getAttribute('data-tip') || el.getAttribute('aria-label') || '').toLowerCase();
