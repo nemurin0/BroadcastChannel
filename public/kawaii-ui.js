@@ -526,7 +526,7 @@
   } else {
     initExternalPreview();
   }
-// === 9. 当天以前显示具体日期 + 公开频道转发消息显示原始发送时间 ===
+// === 9. 当天以前显示具体日期 + 转发原消息时间显示在消息框右上角 ===
   function initDateAndForwardTime() {
     const pad = n => String(n).padStart(2, '0');
     const formatDateTime = d =>
@@ -554,24 +554,41 @@
       el.dataset.kawaiiDateDone = '1';
     });
 
-    // 2. 懒加载拉取公开频道转发消息的原始发送时间（带本地会话缓存与并发限制）
-    const fwdNodes = Array.from(document.querySelectorAll('.tgme_widget_message_forwarded_from'));
+    // 2. 匹配所有公开频道转发来源链接，将原发时间渲染到所属消息框右上角
+    const cardSelector = 'article, main .post, .post-card, .message, .entry';
+    const fwdNodes = Array.from(
+      document.querySelectorAll('.tgme_widget_message_forwarded_from, .tgme_widget_message_forwarded_from_name')
+    );
     if (!fwdNodes.length) return;
 
-    const tgPostRe = /^https?:\/\/(?:t\.me|telegram\.me|telegram\.dog)\/(?:s\/)?([a-zA-Z0-9_]{3,64})\/(\d+)(?:[?#].*)?$/i;
+    const tgPostRe = /^https?:\/\/(?:t\.me|telegram\.me|telegram\.dog)\/(?:s\/)?([a-zA-Z0-9_]{3,64})\/(\d+)(?:[/?#].*)?$/i;
     const inflight = new Map();
     const queue = [];
     let running = 0;
     const MAX_CONCURRENT = 4;
 
-    const appendOriginTime = (box, iso) => {
-      if (!iso || box.querySelector('.kawaii-fwd-time')) return;
+    const renderCornerTime = (card, iso) => {
+      if (!card || !iso || card.querySelector('.kawaii-fwd-origin-time')) return;
       const d = new Date(iso);
       if (Number.isNaN(d.getTime())) return;
-      const span = document.createElement('span');
-      span.className = 'kawaii-fwd-time';
-      span.textContent = ` · 原发于 ${formatDateTime(d)}`;
-      box.appendChild(span);
+
+      card.classList.add('kawaii-has-fwd-time');
+      const text = formatDateTime(d);
+      const badge = document.createElement('span');
+      badge.className = 'kawaii-fwd-origin-time';
+      badge.textContent = text;
+      badge.setAttribute('title', `原消息发送时间：${text}`);
+
+      // 若消息框顶部左侧已有时间戳，自动与它保持同一水平高度
+      const postTime = card.querySelector('time');
+      if (postTime) {
+        const offsetTop = Math.round(postTime.getBoundingClientRect().top - card.getBoundingClientRect().top);
+        if (offsetTop >= 6 && offsetTop <= 42) {
+          badge.style.top = `${offsetTop}px`;
+        }
+      }
+
+      card.appendChild(badge);
     };
 
     const runQueue = () => {
@@ -585,13 +602,13 @@
       }
     };
 
-    const loadFwdTime = (box, channel, id) => {
+    const loadFwdTime = (card, channel, id) => {
       const key = `${channel}/${id}`;
-      const cacheKey = `kawaii-fwd-time:${key}`;
+      const cacheKey = `kawaii-fwd-time-v2:${key}`;
       try {
         const cached = sessionStorage.getItem(cacheKey);
-        if (cached !== null) {
-          if (cached) appendOriginTime(box, cached);
+        if (cached) {
+          renderCornerTime(card, cached);
           return;
         }
       } catch (_) {}
@@ -602,14 +619,16 @@
             .then(r => (r.ok ? r.json() : { datetime: null }))
             .then(data => {
               const dt = data && data.datetime ? data.datetime : '';
-              try { sessionStorage.setItem(cacheKey, dt); } catch (_) {}
+              if (dt) {
+                try { sessionStorage.setItem(cacheKey, dt); } catch (_) {}
+              }
               return dt;
             })
             .catch(() => '');
           inflight.set(key, p);
         }
         return inflight.get(key).then(dt => {
-          if (dt) appendOriginTime(box, dt);
+          if (dt) renderCornerTime(card, dt);
         });
       };
 
@@ -617,15 +636,19 @@
       runQueue();
     };
 
+    const seenCards = new Set();
     const targets = [];
-    fwdNodes.forEach(box => {
-      if (box.dataset.kawaiiFwdDone) return;
-      const link = box.querySelector('a[href]');
+    fwdNodes.forEach(node => {
+      const card = node.closest(cardSelector);
+      if (!card || seenCards.has(card)) return;
+
+      const link = node.matches('a[href]') ? node : node.querySelector('a[href]');
       if (!link) return;
-      const m = (link.getAttribute('href') || '').match(tgPostRe);
+      const m = (link.href || '').match(tgPostRe);
       if (!m) return;
-      box.dataset.kawaiiFwdDone = '1';
-      targets.push({ box, channel: m[1], id: m[2] });
+
+      seenCards.add(card);
+      targets.push({ card, channel: m[1], id: m[2] });
     });
 
     if (!targets.length) return;
@@ -634,14 +657,14 @@
       const io = new IntersectionObserver(entries => {
         entries.forEach(entry => {
           if (!entry.isIntersecting) return;
-          const item = targets.find(t => t.box === entry.target);
+          const item = targets.find(t => t.card === entry.target);
           io.unobserve(entry.target);
-          if (item) loadFwdTime(item.box, item.channel, item.id);
+          if (item) loadFwdTime(item.card, item.channel, item.id);
         });
       }, { rootMargin: '240px 0px' });
-      targets.forEach(t => io.observe(t.box));
+      targets.forEach(t => io.observe(t.card));
     } else {
-      targets.forEach(t => loadFwdTime(t.box, t.channel, t.id));
+      targets.forEach(t => loadFwdTime(t.card, t.channel, t.id));
     }
   }
 
