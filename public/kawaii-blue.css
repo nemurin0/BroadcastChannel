@@ -1133,3 +1133,233 @@ html[data-theme="dark"] body > p a:hover {
 html[data-theme="dark"] [popover] {
   background: rgba(46, 47, 46, 0.92) !important;
 }
+/* === 外链站内全文 Pop-up 预览弹窗（同步适配浅色宝宝蓝与深色冰蓝主题） === */
+main a.kawaii-previewable::after {
+  content: " ↗预览";
+  font-size: 0.78em;
+  opacity: 0.72;
+  font-weight: 600;
+}
+
+.kawaii-pop-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+  display: none !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 16px !important;
+  background: rgba(18, 28, 44, 0.52) !important;
+  backdrop-filter: blur(4px) !important;
+}
+
+.kawaii-pop-overlay.is-open {
+  display: flex !important;
+}
+
+.kawaii-pop-box {
+  width: min(680px, 100%) !important;
+  max-height: 84vh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  border-radius: 18px !important;
+  overflow: hidden !important;
+  background: #FFFFFF !important;
+  border: 2px solid #E3F2FD !important;
+  color: #2C3E50 !important;
+  box-shadow: 0 18px 48px rgba(30, 60, 100, 0.25) !important;
+}
+
+.kawaii-pop-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 12px 16px !important;
+  background: #E3F2FD !important;
+  border-bottom: 1px solid #BBDEFB !important;
+}
+
+.kawaii-pop-badge {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #3A6EA5 !important;
+}
+
+.kawaii-pop-actions {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.kawaii-pop-open {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  padding: 5px 12px !important;
+  border-radius: 999px !important;
+  background: #FFFFFF !important;
+  color: #3A6EA5 !important;
+  text-decoration: none !important;
+  border: 1px solid #BBDEFB !important;
+}
+
+.kawaii-pop-open:hover {
+  background: #64B5F6 !important;
+  color: #FFFFFF !important;
+  border-color: #64B5F6 !important;
+}
+
+.kawaii-pop-close {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 50% !important;
+  border: 1px solid #BBDEFB !important;
+  background: #FFFFFF !important;
+  color: #3A6EA5 !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.kawaii-pop-close:hover {
+  background: #64B5F6 !important;
+  color: #FFFFFF !important;
+  border-color: #64B5F6 !important;
+}
+
+.kawaii-pop-body {
+  padding: 18px 20px !important;
+  overflow-y: auto !important;
+  line-height: 1.75 !important;
+  font-size: 15px !important;
+  word-break: break-word !important;
+}
+
+.kawaii-pop-title {
+  margin: 0 0 10px !important;
+  font-size: 19px !important;
+  line-height: 1.4 !important;
+  color: #1E3A5F !important;
+}
+
+.kawaii-pop-author {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin-bottom: 12px !important;
+}
+
+.kawaii-pop-avatar {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+}
+
+.kawaii-pop-name {
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+}
+
+.kawaii-pop-handle,
+.kawaii-pop-meta {
+  font-size: 12.5px !important;
+  opacity: 0.72 !important;
+  margin: 6px 0 !important;
+}
+
+.kawaii-pop-text {
+  white-space: pre-wrap !important;
+  margin: 8px 0 12px !important;
+}
+
+.kawaii-pop-rich p,
+.kawaii-pop-rich blockquote,
+.kawaii-pop-rich figure {
+  margin: 0 0 12px !important;
+}
+
+.kawaii-pop-rich img,
+.kawaii-pop-rich video,
+.kawaii-pop-media img,
+.kawaii-pop-media video {
+  max-width: 100% !important;
+  border-radius: 10px !important;
+  margin-top: 8px !important;
+  display: block !important;
+}
+
+.kawaii-pop-quote {
+  margin-top: 12px !important;
+  padding: 12px 14px !important;
+  border-radius: 12px !important;
+  background: #F4F9FF !important;
+  border: 1px solid #D6E8FA !important;
+}
+
+.kawaii-pop-iframe {
+  width: 100% !important;
+  height: 520px !important;
+  border: none !important;
+  border-radius: 10px !important;
+}
+
+.kawaii-pop-loading,
+.kawaii-pop-error {
+  text-align: center !important;
+  padding: 36px 12px !important;
+  opacity: 0.85 !important;
+}
+
+/* 深色模式适配：沿用当前冰蓝卡片 (#AAC6E9) + 深海蓝字 (#273752) */
+html[data-theme="dark"] .kawaii-pop-overlay {
+  background: rgba(20, 22, 24, 0.72) !important;
+}
+
+html[data-theme="dark"] .kawaii-pop-box {
+  background: #AAC6E9 !important;
+  border-color: #C1D7F2 !important;
+  color: #273752 !important;
+}
+
+html[data-theme="dark"] .kawaii-pop-head {
+  background: #273752 !important;
+  border-bottom-color: #4A648F !important;
+}
+
+html[data-theme="dark"] .kawaii-pop-badge {
+  color: #AAC6E9 !important;
+}
+
+html[data-theme="dark"] .kawaii-pop-open,
+html[data-theme="dark"] .kawaii-pop-close {
+  background: #405B88 !important;
+  border-color: #5A7DBB !important;
+  color: #AAC6E9 !important;
+}
+
+html[data-theme="dark"] .kawaii-pop-open:hover,
+html[data-theme="dark"] .kawaii-pop-close:hover {
+  background: #AAC6E9 !important;
+  border-color: #AAC6E9 !important;
+  color: #273752 !important;
+}
+
+html[data-theme="dark"] .kawaii-pop-title,
+html[data-theme="dark"] .kawaii-pop-body,
+html[data-theme="dark"] .kawaii-pop-body p,
+html[data-theme="dark"] .kawaii-pop-body li {
+  color: #273752 !important;
+}
+
+html[data-theme="dark"] .kawaii-pop-body a {
+  color: #1B437A !important;
+}
+
+html[data-theme="dark"] .kawaii-pop-quote {
+  background: rgba(39, 55, 82, 0.12) !important;
+  border-color: rgba(39, 55, 82, 0.28) !important;
+}
