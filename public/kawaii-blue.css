@@ -1363,3 +1363,32 @@ html[data-theme="dark"] .kawaii-pop-quote {
   background: rgba(39, 55, 82, 0.12) !important;
   border-color: rgba(39, 55, 82, 0.28) !important;
 }
+/* === 转发消息原始发送时间（位于消息框右上角） === */
+.kawaii-has-fwd-time {
+  position: relative !important;
+}
+
+.kawaii-fwd-origin-time {
+  position: absolute !important;
+  top: 14px !important;
+  right: 18px !important;
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+  font-variant-numeric: tabular-nums !important;
+  color: #5C7FA3 !important;
+  opacity: 0.78 !important;
+  white-space: nowrap !important;
+  z-index: 2 !important;
+}
+
+html[data-theme="dark"] .kawaii-fwd-origin-time {
+  color: #273752 !important;
+  opacity: 0.76 !important;
+}
+
+@media (max-width: 480px) {
+  .kawaii-fwd-origin-time {
+    right: 14px !important;
+    font-size: 11px !important;
+  }
+}
