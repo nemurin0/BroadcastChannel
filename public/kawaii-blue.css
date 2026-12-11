@@ -665,14 +665,18 @@ header .tooltip {
     min-width: 36px !important;
   }
 }
-/* === 深色模式切换按钮（浅色模式下保持与右上角图标一致的 34px 正圆） === */
+/* === 深色模式切换按钮（确保桌面与手机端始终可见） === */
 #kawaii-theme-btn {
   width: 34px !important;
   height: 34px !important;
   min-width: 34px !important;
   padding: 0 !important;
+  margin: 0 !important;
   border-radius: 50% !important;
   display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  flex-shrink: 0 !important;
   align-items: center !important;
   justify-content: center !important;
   background: #FFFFFFE6 !important;
@@ -689,58 +693,56 @@ header .tooltip {
   color: #FFFFFF !important;
 }
 
-/* === Telegram 午夜冰蓝深色模式（html[data-theme="dark"]） === */
+/* === 深色模式：哑光炭灰背景（#2E2F2E）+ 冰蓝文本框（#AAC6E9）+ 深海蓝字（#273752） === */
 html[data-theme="dark"] {
   color-scheme: dark !important;
 }
 
 html[data-theme="dark"],
 html[data-theme="dark"] body {
-  background-color: #121824 !important;
+  background-color: #2E2F2E !important;
   background-image: none !important;
   color: #AAC6E9 !important;
 }
 
-/* 页头横幅：保留像素纹理底图并叠加深午夜蓝滤镜，避免夜间刺眼 */
+/* 页头背景直接切换为 public/darkbanner.jpeg */
 html[data-theme="dark"] header {
-  background:
-    linear-gradient(rgba(18, 24, 36, 0.78), rgba(22, 30, 45, 0.88)),
-    url("/header-bg.png") center / cover no-repeat !important;
-  background-color: #161E2D !important;
-  border: 1px solid #273752 !important;
-  box-shadow: 0 6px 24px rgba(8, 12, 20, 0.55) !important;
+  background: url("/darkbanner.jpeg") center / cover no-repeat !important;
+  background-color: #2E2F2E !important;
+  border: 1px solid #404448 !important;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35) !important;
 }
 
 html[data-theme="dark"] header h1,
 html[data-theme="dark"] header h1 a,
 html[data-theme="dark"] header .site-title {
-  color: #AAC6E9 !important;
-  text-shadow: 0 2px 8px rgba(10, 15, 26, 0.85) !important;
+  color: #E3EEFC !important;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65) !important;
 }
 
 html[data-theme="dark"] header p,
 html[data-theme="dark"] header .site-description,
 html[data-theme="dark"] header .bio {
-  color: #A9C3E9 !important;
-  text-shadow: 0 1px 4px rgba(10, 15, 26, 0.85) !important;
+  color: #CFE0F7 !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65) !important;
 }
 
-/* 三个大耳狗挂件在夜间轻微降低亮度，融入深蓝背景 */
+/* 三个大耳狗挂件在深色背景下轻微降亮，减少刺眼感 */
 html[data-theme="dark"] header form:has(input)::before,
 html[data-theme="dark"] header::after {
-  filter: brightness(0.86) !important;
+  filter: brightness(0.9) !important;
 }
 
-/* 消息文本框 / 帖子卡片（对应 chat_outBubble: #273752 与 chat_messageTextOut: #AAC6E9） */
+/* 消息文本框与文字对调：冰蓝底（#AAC6E9）+ 深海蓝字（#273752） */
 html[data-theme="dark"] article,
 html[data-theme="dark"] .post,
 html[data-theme="dark"] .post-card,
 html[data-theme="dark"] .message,
 html[data-theme="dark"] .entry {
-  background: #273752 !important;
-  border: 1px solid #354A6E !important;
-  box-shadow: 0 4px 16px rgba(9, 13, 22, 0.45) !important;
-  color: #AAC6E9 !important;
+  background: #AAC6E9 !important;
+  border: 1px solid #C1D7F2 !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25) !important;
+  color: #273752 !important;
 }
 
 html[data-theme="dark"] article p,
@@ -749,78 +751,81 @@ html[data-theme="dark"] .post-content,
 html[data-theme="dark"] .post-content p,
 html[data-theme="dark"] .post-content div,
 html[data-theme="dark"] .post-content span {
-  color: #AAC6E9 !important;
+  color: #273752 !important;
 }
 
 html[data-theme="dark"] .post-content b,
 html[data-theme="dark"] .post-content strong {
-  color: #C7DCFA !important;
+  color: #18253A !important;
 }
 
-/* 消息内普通超链接与“加粗+超链接”（柔和矢车菊亮蓝，无下划线） */
+/* 消息内普通超链接与“加粗+超链接”（深钴蓝，高对比且无下划线） */
+html[data-theme="dark"] article a,
 html[data-theme="dark"] .post-content a,
 html[data-theme="dark"] .post-content a:visited,
 html[data-theme="dark"] .post-content a b,
 html[data-theme="dark"] .post-content a strong,
 html[data-theme="dark"] .post-content b a,
 html[data-theme="dark"] .post-content strong a {
-  color: #7AA2E0 !important;
+  color: #1B437A !important;
   text-decoration: none !important;
 }
 
+html[data-theme="dark"] article a:hover,
 html[data-theme="dark"] .post-content a:hover,
 html[data-theme="dark"] .post-content a:hover b,
 html[data-theme="dark"] .post-content a:hover strong,
 html[data-theme="dark"] .post-content b a:hover,
 html[data-theme="dark"] .post-content strong a:hover {
-  color: #AAC6E9 !important;
+  color: #0F294D !important;
 }
 
-/* 回复引用框（对应 #405B88 输入框底色 + #A9C3E9 回复文字） */
+/* 回复引用框（在 #AAC6E9 卡片上使用半透明深蓝底 + 深蓝竖线与深蓝字） */
 html[data-theme="dark"] blockquote {
-  background: rgba(64, 91, 136, 0.42) !important;
-  border-left: 3px solid #AAC6E9 !important;
+  background: rgba(39, 55, 82, 0.12) !important;
+  border-left: 3px solid #273752 !important;
 }
 
 html[data-theme="dark"] blockquote,
 html[data-theme="dark"] blockquote * {
-  color: #A9C3E9 !important;
+  color: #273752 !important;
   opacity: 1 !important;
 }
 
-/* 时间戳、浏览量与元信息 */
-html[data-theme="dark"] time,
-html[data-theme="dark"] .post-meta,
-html[data-theme="dark"] .post-date,
-html[data-theme="dark"] .views {
-  color: #A9C3E9 !important;
-  opacity: 0.85 !important;
+/* 卡片内的时间、浏览量与元信息 */
+html[data-theme="dark"] article time,
+html[data-theme="dark"] article .post-meta,
+html[data-theme="dark"] article .post-date,
+html[data-theme="dark"] article .views {
+  color: #273752 !important;
+  opacity: 0.78 !important;
 }
 
-/* 话题标签与链接卡片 */
-html[data-theme="dark"] a[href*="/tag/"],
-html[data-theme="dark"] .tag,
-html[data-theme="dark"] .hashtag {
-  background: #1C273B !important;
-  border: 1px solid #405B88 !important;
-  color: #A9C3E9 !important;
+/* 卡片内的话题标签 */
+html[data-theme="dark"] article a[href*="/tag/"],
+html[data-theme="dark"] article .tag,
+html[data-theme="dark"] article .hashtag {
+  background: rgba(39, 55, 82, 0.14) !important;
+  border: 1px solid rgba(39, 55, 82, 0.35) !important;
+  color: #273752 !important;
 }
 
-html[data-theme="dark"] a[href*="/tag/"]:hover,
-html[data-theme="dark"] .tag:hover {
-  background: #A9C3E9 !important;
-  border-color: #A9C3E9 !important;
-  color: #263652 !important;
+html[data-theme="dark"] article a[href*="/tag/"]:hover,
+html[data-theme="dark"] article .tag:hover {
+  background: #273752 !important;
+  border-color: #273752 !important;
+  color: #AAC6E9 !important;
 }
 
+/* 卡片内的代码块 */
 html[data-theme="dark"] pre,
 html[data-theme="dark"] code {
-  background: #151E2D !important;
+  background: #273752 !important;
   color: #AAC6E9 !important;
-  border-color: #354A6E !important;
+  border-color: #1E2C42 !important;
 }
 
-/* 导航胶囊、刷新键、右上角社交与主题切换键、底部翻页控件 */
+/* 导航胶囊、刷新键、右上角社交/主题按钮、底部翻页控件 */
 html[data-theme="dark"] header nav a,
 html[data-theme="dark"] #kawaii-refresh-btn,
 html[data-theme="dark"] #kawaii-theme-btn,
@@ -836,10 +841,10 @@ html[data-theme="dark"] .kawaii-pg-btn,
 html[data-theme="dark"] .kawaii-pg-input,
 html[data-theme="dark"] .kawaii-pg-go,
 html[data-theme="dark"] .kawaii-pg-select {
-  background: #1E2A3F !important;
-  border: 1.5px solid #3A4F73 !important;
+  background: #273752 !important;
+  border: 1.5px solid #4A648F !important;
   color: #AAC6E9 !important;
-  box-shadow: 0 2px 10px rgba(8, 12, 20, 0.45) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3) !important;
 }
 
 html[data-theme="dark"] header nav a:hover,
@@ -855,22 +860,22 @@ html[data-theme="dark"] a[rel="next"]:hover,
 html[data-theme="dark"] .kawaii-pg-btn:not(.is-disabled):hover,
 html[data-theme="dark"] .kawaii-pg-btn.is-active,
 html[data-theme="dark"] .kawaii-pg-go:hover {
-  background: #A9C3E9 !important;
-  border-color: #A9C3E9 !important;
-  color: #263652 !important;
+  background: #AAC6E9 !important;
+  border-color: #AAC6E9 !important;
+  color: #273752 !important;
 }
 
 html[data-theme="dark"] header a:not(nav a):has(> svg:only-child):hover svg,
 html[data-theme="dark"] #kawaii-theme-btn:hover svg,
 html[data-theme="dark"] #kawaii-refresh-btn:hover svg {
-  color: #263652 !important;
+  color: #273752 !important;
 }
 
 /* 搜索框与内部圆形提交按钮 */
 html[data-theme="dark"] header form:has(input) {
-  background: #1E2A3F !important;
-  border: 1.5px solid #3A4F73 !important;
-  box-shadow: 0 2px 10px rgba(8, 12, 20, 0.45) !important;
+  background: #273752 !important;
+  border: 1.5px solid #4A648F !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3) !important;
 }
 
 html[data-theme="dark"] header form:has(input) input {
@@ -878,7 +883,7 @@ html[data-theme="dark"] header form:has(input) input {
 }
 
 html[data-theme="dark"] header form:has(input) input::placeholder {
-  color: #6E8297 !important;
+  color: #84A1C8 !important;
 }
 
 html[data-theme="dark"] header form:has(input) svg:not(button svg) {
@@ -891,25 +896,27 @@ html[data-theme="dark"] header form:has(input) button {
 }
 
 html[data-theme="dark"] header form:has(input) button:hover {
-  background: #A9C3E9 !important;
-  color: #263652 !important;
+  background: #AAC6E9 !important;
+  color: #273752 !important;
 }
 
-/* 悬停提示气泡与页脚 */
+/* 悬停提示气泡、页脚与图片灯箱 */
 html[data-theme="dark"] header [data-tip]:hover::after,
 html[data-theme="dark"] #kawaii-refresh-btn[data-tip]:hover::after,
 html[data-theme="dark"] #kawaii-theme-btn[data-tip]:hover::after {
-  background: #405B88 !important;
+  background: #273752 !important;
   color: #AAC6E9 !important;
-  border: 1px solid #5A7DBB !important;
-  box-shadow: 0 3px 12px rgba(8, 12, 20, 0.55) !important;
+  border: 1px solid #4A648F !important;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4) !important;
 }
 
 html[data-theme="dark"] footer,
-html[data-theme="dark"] footer p {
-  color: #A9C3E9 !important;
+html[data-theme="dark"] footer p,
+html[data-theme="dark"] body > p {
+  color: #AAC6E9 !important;
 }
 
 html[data-theme="dark"] [popover] {
-  background: rgba(18, 24, 36, 0.92) !important;
+  background: rgba(46, 47, 46, 0.92) !important;
 }
+
