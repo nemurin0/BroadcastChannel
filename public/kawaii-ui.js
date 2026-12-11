@@ -526,3 +526,127 @@
   } else {
     initExternalPreview();
   }
+// === 9. 当天以前显示具体日期 + 公开频道转发消息显示原始发送时间 ===
+  function initDateAndForwardTime() {
+    const pad = n => String(n).padStart(2, '0');
+    const formatDateTime = d =>
+      `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+    const now = new Date();
+    const isSameDay = d =>
+      d.getFullYear() === now.getFullYear() &&
+      d.getMonth() === now.getMonth() &&
+      d.getDate() === now.getDate();
+
+    // 1. 改写当天以前的消息时间（今天内保留相对时间，悬停统一显示完整时间）
+    document.querySelectorAll('main time[datetime], article time[datetime], .post time[datetime]').forEach(el => {
+      if (el.dataset.kawaiiDateDone) return;
+      const iso = el.getAttribute('datetime');
+      if (!iso) return;
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return;
+
+      const fullText = formatDateTime(d);
+      el.setAttribute('title', fullText);
+      if (!isSameDay(d)) {
+        el.textContent = fullText;
+      }
+      el.dataset.kawaiiDateDone = '1';
+    });
+
+    // 2. 懒加载拉取公开频道转发消息的原始发送时间（带本地会话缓存与并发限制）
+    const fwdNodes = Array.from(document.querySelectorAll('.tgme_widget_message_forwarded_from'));
+    if (!fwdNodes.length) return;
+
+    const tgPostRe = /^https?:\/\/(?:t\.me|telegram\.me|telegram\.dog)\/(?:s\/)?([a-zA-Z0-9_]{3,64})\/(\d+)(?:[?#].*)?$/i;
+    const inflight = new Map();
+    const queue = [];
+    let running = 0;
+    const MAX_CONCURRENT = 4;
+
+    const appendOriginTime = (box, iso) => {
+      if (!iso || box.querySelector('.kawaii-fwd-time')) return;
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return;
+      const span = document.createElement('span');
+      span.className = 'kawaii-fwd-time';
+      span.textContent = ` · 原发于 ${formatDateTime(d)}`;
+      box.appendChild(span);
+    };
+
+    const runQueue = () => {
+      while (running < MAX_CONCURRENT && queue.length) {
+        const job = queue.shift();
+        running += 1;
+        job().finally(() => {
+          running -= 1;
+          runQueue();
+        });
+      }
+    };
+
+    const loadFwdTime = (box, channel, id) => {
+      const key = `${channel}/${id}`;
+      const cacheKey = `kawaii-fwd-time:${key}`;
+      try {
+        const cached = sessionStorage.getItem(cacheKey);
+        if (cached !== null) {
+          if (cached) appendOriginTime(box, cached);
+          return;
+        }
+      } catch (_) {}
+
+      const task = () => {
+        if (!inflight.has(key)) {
+          const p = fetch(`/api/fwd-time?channel=${encodeURIComponent(channel)}&id=${encodeURIComponent(id)}`)
+            .then(r => (r.ok ? r.json() : { datetime: null }))
+            .then(data => {
+              const dt = data && data.datetime ? data.datetime : '';
+              try { sessionStorage.setItem(cacheKey, dt); } catch (_) {}
+              return dt;
+            })
+            .catch(() => '');
+          inflight.set(key, p);
+        }
+        return inflight.get(key).then(dt => {
+          if (dt) appendOriginTime(box, dt);
+        });
+      };
+
+      queue.push(task);
+      runQueue();
+    };
+
+    const targets = [];
+    fwdNodes.forEach(box => {
+      if (box.dataset.kawaiiFwdDone) return;
+      const link = box.querySelector('a[href]');
+      if (!link) return;
+      const m = (link.getAttribute('href') || '').match(tgPostRe);
+      if (!m) return;
+      box.dataset.kawaiiFwdDone = '1';
+      targets.push({ box, channel: m[1], id: m[2] });
+    });
+
+    if (!targets.length) return;
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          const item = targets.find(t => t.box === entry.target);
+          io.unobserve(entry.target);
+          if (item) loadFwdTime(item.box, item.channel, item.id);
+        });
+      }, { rootMargin: '240px 0px' });
+      targets.forEach(t => io.observe(t.box));
+    } else {
+      targets.forEach(t => loadFwdTime(t.box, t.channel, t.id));
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initDateAndForwardTime);
+  } else {
+    initDateAndForwardTime();
+  }
