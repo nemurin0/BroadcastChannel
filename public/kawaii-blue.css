@@ -665,7 +665,7 @@ header .tooltip {
     min-width: 36px !important;
   }
 }
-/* === 深色模式切换按钮（确保桌面与手机端始终可见） === */
+/* === 1. 浅色模式：深浅切换按钮与返回顶部按钮适配 === */
 #kawaii-theme-btn {
   width: 34px !important;
   height: 34px !important;
@@ -693,7 +693,68 @@ header .tooltip {
   color: #FFFFFF !important;
 }
 
-/* === 深色模式：哑光炭灰背景（#2E2F2E）+ 冰蓝文本框（#AAC6E9）+ 深海蓝字（#273752） === */
+/* 浅色模式返回顶部按钮：白底正圆 + 宝宝蓝图标 */
+#back-to-top,
+.back-to-top,
+a[href="#top"],
+button[aria-label*="top" i],
+a[aria-label*="top" i],
+[aria-label*="顶部"] {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  background: #FFFFFFE6 !important;
+  border: 2px solid #FFFFFF !important;
+  color: #42A5F5 !important;
+  box-shadow: 0 3px 12px rgba(100, 181, 246, 0.35) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease !important;
+}
+
+#back-to-top svg,
+.back-to-top svg,
+a[href="#top"] svg,
+button[aria-label*="top" i] svg,
+a[aria-label*="top" i] svg,
+[aria-label*="顶部"] svg {
+  color: #42A5F5 !important;
+}
+
+#back-to-top img,
+.back-to-top img {
+  filter: brightness(0) saturate(100%) invert(56%) sepia(67%) saturate(1855%) hue-rotate(183deg) brightness(99%) contrast(95%) !important;
+}
+
+#back-to-top:hover,
+.back-to-top:hover,
+a[href="#top"]:hover,
+button[aria-label*="top" i]:hover,
+a[aria-label*="top" i]:hover,
+[aria-label*="顶部"]:hover {
+  background: #64B5F6 !important;
+  border-color: #64B5F6 !important;
+  color: #FFFFFF !important;
+}
+
+#back-to-top:hover svg,
+.back-to-top:hover svg,
+a[href="#top"]:hover svg,
+button[aria-label*="top" i]:hover svg,
+a[aria-label*="top" i]:hover svg,
+[aria-label*="顶部"]:hover svg {
+  color: #FFFFFF !important;
+}
+
+#back-to-top:hover img,
+.back-to-top:hover img {
+  filter: brightness(0) invert(1) !important;
+}
+
+/* === 2. 深色模式整体底色与页头（darkbanner.jpeg + 标题与简介统一纯白字配深色投影） === */
 html[data-theme="dark"] {
   color-scheme: dark !important;
 }
@@ -705,7 +766,6 @@ html[data-theme="dark"] body {
   color: #AAC6E9 !important;
 }
 
-/* 页头背景直接切换为 public/darkbanner.jpeg */
 html[data-theme="dark"] header {
   background: url("/darkbanner.jpeg") center / cover no-repeat !important;
   background-color: #2E2F2E !important;
@@ -713,27 +773,103 @@ html[data-theme="dark"] header {
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35) !important;
 }
 
+/* 清除浅色模式白色光晕：频道名与频道简介统一为白色字体 + 深色阴影 */
+html[data-theme="dark"] header,
+html[data-theme="dark"] header > div,
 html[data-theme="dark"] header h1,
-html[data-theme="dark"] header h1 a,
-html[data-theme="dark"] header .site-title {
-  color: #E3EEFC !important;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65) !important;
-}
-
+html[data-theme="dark"] header h1 *,
+html[data-theme="dark"] header h2,
 html[data-theme="dark"] header p,
-html[data-theme="dark"] header .site-description,
-html[data-theme="dark"] header .bio {
-  color: #CFE0F7 !important;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65) !important;
+html[data-theme="dark"] header p *,
+html[data-theme="dark"] header [class*="title"],
+html[data-theme="dark"] header [class*="title"] *,
+html[data-theme="dark"] header [class*="desc"],
+html[data-theme="dark"] header [class*="desc"] *,
+html[data-theme="dark"] header [class*="bio"],
+html[data-theme="dark"] header [class*="bio"] *,
+html[data-theme="dark"] header [class*="sub"],
+html[data-theme="dark"] header [class*="sub"] * {
+  color: #FFFFFF !important;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.9) !important;
 }
 
-/* 三个大耳狗挂件在深色背景下轻微降亮，减少刺眼感 */
+/* 页头内部导航、搜索框与按钮不继承文字投影 */
+html[data-theme="dark"] header nav,
+html[data-theme="dark"] header nav *,
+html[data-theme="dark"] header form,
+html[data-theme="dark"] header form *,
+html[data-theme="dark"] header button,
+html[data-theme="dark"] header button *,
+html[data-theme="dark"] header a:has(> svg),
+html[data-theme="dark"] header a:has(> svg) * {
+  text-shadow: none !important;
+}
+
+/* 三个大耳狗挂件夜间微降亮度 */
 html[data-theme="dark"] header form:has(input)::before,
 html[data-theme="dark"] header::after {
   filter: brightness(0.9) !important;
 }
 
-/* 消息文本框与文字对调：冰蓝底（#AAC6E9）+ 深海蓝字（#273752） */
+/* === 3. 深色模式：Links / Tags / 目录页文字与链接配色（位于 article 外） === */
+html[data-theme="dark"] main,
+html[data-theme="dark"] main p,
+html[data-theme="dark"] main li,
+html[data-theme="dark"] main span,
+html[data-theme="dark"] main small,
+html[data-theme="dark"] main dt,
+html[data-theme="dark"] main dd,
+html[data-theme="dark"] .directory,
+html[data-theme="dark"] .directory * {
+  color: #AAC6E9 !important;
+}
+
+html[data-theme="dark"] main h1,
+html[data-theme="dark"] main h2,
+html[data-theme="dark"] main h3,
+html[data-theme="dark"] main h4,
+html[data-theme="dark"] .directory h1,
+html[data-theme="dark"] .directory h2,
+html[data-theme="dark"] .directory h3 {
+  color: #E3EEFC !important;
+}
+
+html[data-theme="dark"] main a,
+html[data-theme="dark"] main a:visited,
+html[data-theme="dark"] .directory a,
+html[data-theme="dark"] .directory a:visited {
+  color: #AAC6E9 !important;
+}
+
+html[data-theme="dark"] main a:hover,
+html[data-theme="dark"] .directory a:hover {
+  color: #FFFFFF !important;
+}
+
+/* Tags / Links 页的胶囊或列表卡片项 */
+html[data-theme="dark"] main a[href*="/tag/"],
+html[data-theme="dark"] main .tag,
+html[data-theme="dark"] main .hashtag,
+html[data-theme="dark"] .directory li a {
+  background: #273752 !important;
+  border-color: #4A648F !important;
+  color: #AAC6E9 !important;
+}
+
+html[data-theme="dark"] main a[href*="/tag/"]:hover,
+html[data-theme="dark"] main .tag:hover,
+html[data-theme="dark"] main .hashtag:hover,
+html[data-theme="dark"] .directory li a:hover {
+  background: #AAC6E9 !important;
+  border-color: #AAC6E9 !important;
+  color: #273752 !important;
+}
+
+html[data-theme="dark"] .directory li a:hover * {
+  color: #273752 !important;
+}
+
+/* === 4. 深色模式：消息卡片（冰蓝底 #AAC6E9 + 深海蓝字 #273752，优先级高于上方 main 通用规则） === */
 html[data-theme="dark"] article,
 html[data-theme="dark"] .post,
 html[data-theme="dark"] .post-card,
@@ -745,8 +881,12 @@ html[data-theme="dark"] .entry {
   color: #273752 !important;
 }
 
+html[data-theme="dark"] article h1,
+html[data-theme="dark"] article h2,
+html[data-theme="dark"] article h3,
 html[data-theme="dark"] article p,
 html[data-theme="dark"] article li,
+html[data-theme="dark"] article span,
 html[data-theme="dark"] .post-content,
 html[data-theme="dark"] .post-content p,
 html[data-theme="dark"] .post-content div,
@@ -759,8 +899,8 @@ html[data-theme="dark"] .post-content strong {
   color: #18253A !important;
 }
 
-/* 消息内普通超链接与“加粗+超链接”（深钴蓝，高对比且无下划线） */
 html[data-theme="dark"] article a,
+html[data-theme="dark"] article a:visited,
 html[data-theme="dark"] .post-content a,
 html[data-theme="dark"] .post-content a:visited,
 html[data-theme="dark"] .post-content a b,
@@ -780,7 +920,6 @@ html[data-theme="dark"] .post-content strong a:hover {
   color: #0F294D !important;
 }
 
-/* 回复引用框（在 #AAC6E9 卡片上使用半透明深蓝底 + 深蓝竖线与深蓝字） */
 html[data-theme="dark"] blockquote {
   background: rgba(39, 55, 82, 0.12) !important;
   border-left: 3px solid #273752 !important;
@@ -792,7 +931,6 @@ html[data-theme="dark"] blockquote * {
   opacity: 1 !important;
 }
 
-/* 卡片内的时间、浏览量与元信息 */
 html[data-theme="dark"] article time,
 html[data-theme="dark"] article .post-meta,
 html[data-theme="dark"] article .post-date,
@@ -801,7 +939,6 @@ html[data-theme="dark"] article .views {
   opacity: 0.78 !important;
 }
 
-/* 卡片内的话题标签 */
 html[data-theme="dark"] article a[href*="/tag/"],
 html[data-theme="dark"] article .tag,
 html[data-theme="dark"] article .hashtag {
@@ -817,7 +954,6 @@ html[data-theme="dark"] article .tag:hover {
   color: #AAC6E9 !important;
 }
 
-/* 卡片内的代码块 */
 html[data-theme="dark"] pre,
 html[data-theme="dark"] code {
   background: #273752 !important;
@@ -825,12 +961,13 @@ html[data-theme="dark"] code {
   border-color: #1E2C42 !important;
 }
 
-/* 导航胶囊、刷新键、右上角社交/主题按钮、底部翻页控件 */
+/* === 5. 深色模式：全部导航胶囊、圆形按钮、翻页键与返回顶部键（含默认态 svg 图标色） === */
 html[data-theme="dark"] header nav a,
-html[data-theme="dark"] #kawaii-refresh-btn,
-html[data-theme="dark"] #kawaii-theme-btn,
+html[data-theme="dark"] body header button#kawaii-refresh-btn,
+html[data-theme="dark"] body header button#kawaii-theme-btn,
+html[data-theme="dark"] body header button#kawaii-theme-btn:focus,
 html[data-theme="dark"] header a:not(nav a):has(> svg:only-child),
-html[data-theme="dark"] header button:not(form button):not(#kawaii-refresh-btn):not(#kawaii-theme-btn):has(> svg:only-child),
+html[data-theme="dark"] header button:not(form button):has(> svg:only-child),
 html[data-theme="dark"] main nav a,
 html[data-theme="dark"] main nav button,
 html[data-theme="dark"] .pagination a,
@@ -840,35 +977,97 @@ html[data-theme="dark"] a[rel="next"],
 html[data-theme="dark"] .kawaii-pg-btn,
 html[data-theme="dark"] .kawaii-pg-input,
 html[data-theme="dark"] .kawaii-pg-go,
-html[data-theme="dark"] .kawaii-pg-select {
+html[data-theme="dark"] .kawaii-pg-select,
+html[data-theme="dark"] #back-to-top,
+html[data-theme="dark"] .back-to-top,
+html[data-theme="dark"] a[href="#top"],
+html[data-theme="dark"] button[aria-label*="top" i],
+html[data-theme="dark"] a[aria-label*="top" i],
+html[data-theme="dark"] [aria-label*="顶部"] {
   background: #273752 !important;
   border: 1.5px solid #4A648F !important;
   color: #AAC6E9 !important;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.32) !important;
 }
 
+/* 所有圆形按钮默认态（未悬停）的内部图标统一改为柔和冰蓝 #AAC6E9 */
+html[data-theme="dark"] body header button#kawaii-refresh-btn svg,
+html[data-theme="dark"] body header button#kawaii-theme-btn svg,
+html[data-theme="dark"] header a:not(nav a):has(> svg:only-child) svg,
+html[data-theme="dark"] header button:not(form button):has(> svg:only-child) svg,
+html[data-theme="dark"] header form:has(input) button svg,
+html[data-theme="dark"] main nav a svg,
+html[data-theme="dark"] main nav button svg,
+html[data-theme="dark"] .pagination a svg,
+html[data-theme="dark"] .pagination button svg,
+html[data-theme="dark"] a[rel="prev"] svg,
+html[data-theme="dark"] a[rel="next"] svg,
+html[data-theme="dark"] .kawaii-pg-btn svg,
+html[data-theme="dark"] #back-to-top svg,
+html[data-theme="dark"] .back-to-top svg,
+html[data-theme="dark"] a[href="#top"] svg,
+html[data-theme="dark"] button[aria-label*="top" i] svg,
+html[data-theme="dark"] a[aria-label*="top" i] svg,
+html[data-theme="dark"] [aria-label*="顶部"] svg {
+  color: #AAC6E9 !important;
+}
+
+html[data-theme="dark"] #back-to-top img,
+html[data-theme="dark"] .back-to-top img {
+  filter: brightness(0) saturate(100%) invert(78%) sepia(22%) saturate(653%) hue-rotate(184deg) brightness(96%) contrast(91%) !important;
+}
+
+/* 鼠标悬停态：统一反色为 #AAC6E9 冰蓝底 + #273752 深海蓝字/图标 */
 html[data-theme="dark"] header nav a:hover,
 html[data-theme="dark"] header nav a[aria-current="page"],
-html[data-theme="dark"] #kawaii-refresh-btn:hover,
-html[data-theme="dark"] #kawaii-theme-btn:hover,
+html[data-theme="dark"] body header button#kawaii-refresh-btn:hover,
+html[data-theme="dark"] body header button#kawaii-theme-btn:hover,
 html[data-theme="dark"] header a:not(nav a):has(> svg:only-child):hover,
-html[data-theme="dark"] header button:not(form button):not(#kawaii-refresh-btn):not(#kawaii-theme-btn):has(> svg:only-child):hover,
+html[data-theme="dark"] header button:not(form button):has(> svg:only-child):hover,
 html[data-theme="dark"] main nav a:hover,
+html[data-theme="dark"] main nav button:hover,
 html[data-theme="dark"] .pagination a:hover,
+html[data-theme="dark"] .pagination button:hover,
 html[data-theme="dark"] a[rel="prev"]:hover,
 html[data-theme="dark"] a[rel="next"]:hover,
 html[data-theme="dark"] .kawaii-pg-btn:not(.is-disabled):hover,
 html[data-theme="dark"] .kawaii-pg-btn.is-active,
-html[data-theme="dark"] .kawaii-pg-go:hover {
+html[data-theme="dark"] .kawaii-pg-go:hover,
+html[data-theme="dark"] #back-to-top:hover,
+html[data-theme="dark"] .back-to-top:hover,
+html[data-theme="dark"] a[href="#top"]:hover,
+html[data-theme="dark"] button[aria-label*="top" i]:hover,
+html[data-theme="dark"] a[aria-label*="top" i]:hover,
+html[data-theme="dark"] [aria-label*="顶部"]:hover {
   background: #AAC6E9 !important;
   border-color: #AAC6E9 !important;
   color: #273752 !important;
 }
 
+html[data-theme="dark"] body header button#kawaii-refresh-btn:hover svg,
+html[data-theme="dark"] body header button#kawaii-theme-btn:hover svg,
 html[data-theme="dark"] header a:not(nav a):has(> svg:only-child):hover svg,
-html[data-theme="dark"] #kawaii-theme-btn:hover svg,
-html[data-theme="dark"] #kawaii-refresh-btn:hover svg {
+html[data-theme="dark"] header button:not(form button):has(> svg:only-child):hover svg,
+html[data-theme="dark"] header form:has(input) button:hover svg,
+html[data-theme="dark"] main nav a:hover svg,
+html[data-theme="dark"] main nav button:hover svg,
+html[data-theme="dark"] .pagination a:hover svg,
+html[data-theme="dark"] .pagination button:hover svg,
+html[data-theme="dark"] a[rel="prev"]:hover svg,
+html[data-theme="dark"] a[rel="next"]:hover svg,
+html[data-theme="dark"] .kawaii-pg-btn:hover svg,
+html[data-theme="dark"] #back-to-top:hover svg,
+html[data-theme="dark"] .back-to-top:hover svg,
+html[data-theme="dark"] a[href="#top"]:hover svg,
+html[data-theme="dark"] button[aria-label*="top" i]:hover svg,
+html[data-theme="dark"] a[aria-label*="top" i]:hover svg,
+html[data-theme="dark"] [aria-label*="顶部"]:hover svg {
   color: #273752 !important;
+}
+
+html[data-theme="dark"] #back-to-top:hover img,
+html[data-theme="dark"] .back-to-top:hover img {
+  filter: brightness(0) saturate(100%) invert(18%) sepia(24%) saturate(1200%) hue-rotate(182deg) brightness(93%) contrast(91%) !important;
 }
 
 /* 搜索框与内部圆形提交按钮 */
@@ -900,7 +1099,7 @@ html[data-theme="dark"] header form:has(input) button:hover {
   color: #273752 !important;
 }
 
-/* 悬停提示气泡、页脚与图片灯箱 */
+/* === 6. 深色模式：悬停提示气泡、页脚与底部项目名称链接 === */
 html[data-theme="dark"] header [data-tip]:hover::after,
 html[data-theme="dark"] #kawaii-refresh-btn[data-tip]:hover::after,
 html[data-theme="dark"] #kawaii-theme-btn[data-tip]:hover::after {
@@ -911,12 +1110,20 @@ html[data-theme="dark"] #kawaii-theme-btn[data-tip]:hover::after {
 }
 
 html[data-theme="dark"] footer,
-html[data-theme="dark"] footer p,
-html[data-theme="dark"] body > p {
+html[data-theme="dark"] footer *,
+html[data-theme="dark"] footer a,
+html[data-theme="dark"] footer a:visited,
+html[data-theme="dark"] body > p,
+html[data-theme="dark"] body > p a,
+html[data-theme="dark"] body > p a:visited {
   color: #AAC6E9 !important;
+}
+
+html[data-theme="dark"] footer a:hover,
+html[data-theme="dark"] body > p a:hover {
+  color: #FFFFFF !important;
 }
 
 html[data-theme="dark"] [popover] {
   background: rgba(46, 47, 46, 0.92) !important;
 }
-
