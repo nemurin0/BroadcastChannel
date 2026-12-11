@@ -200,3 +200,329 @@
     enhanceUI();
   }
 })();
+// === 8. 外链站内全文 Pop-up 预览（支持 X / Telegraph / Reddit） ===
+  function initExternalPreview() {
+    const cache = new Map();
+    let modal = null;
+
+    const matchTarget = href => {
+      if (!href) return null;
+      let m = href.match(/^https?:\/\/(?:www\.|mobile\.)?(?:x\.com|twitter\.com|fxtwitter\.com|vxtwitter\.com|fixupx\.com)\/([^/?#]+)\/status\/(\d+)/i);
+      if (m) return { type: 'x', user: m[1], id: m[2], url: href };
+
+      m = href.match(/^https?:\/\/(?:telegra\.ph|graph\.org)\/([^/?#]+)/i);
+      if (m && !/^(api|file)$/i.test(m[1])) return { type: 'telegraph', path: m[1], url: href };
+
+      m = href.match(/^https?:\/\/(?:www\.|old\.|new\.|np\.|m\.)?reddit\.com\/r\/([^/?#]+)\/comments\/([a-z0-9]+)(?:\/[^/?#]*\/([a-z0-9]+))?/i);
+      if (m) return { type: 'reddit', sub: m[1], id: m[2], commentId: m[3] || null, url: href };
+
+      return null;
+    };
+
+    const safeUrl = (u, base) => {
+      if (!u) return '';
+      if (base && u.startsWith('/')) return base + u;
+      return /^https?:\/\//i.test(u) ? u : '';
+    };
+
+    const el = (tag, cls, text) => {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text !== undefined && text !== null) node.textContent = text;
+      return node;
+    };
+
+    function ensureModal() {
+      if (modal) return modal;
+      const overlay = el('div', 'kawaii-pop-overlay');
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+
+      const box = el('div', 'kawaii-pop-box');
+      const head = el('div', 'kawaii-pop-head');
+      const badge = el('span', 'kawaii-pop-badge');
+      const actions = el('div', 'kawaii-pop-actions');
+      const openLink = el('a', 'kawaii-pop-open', '打开原网页 ↗');
+      openLink.target = '_blank';
+      openLink.rel = 'noopener noreferrer';
+      const closeBtn = el('button', 'kawaii-pop-close', '✕');
+      closeBtn.type = 'button';
+      closeBtn.setAttribute('aria-label', '关闭预览');
+
+      actions.append(openLink, closeBtn);
+      head.append(badge, actions);
+
+      const body = el('div', 'kawaii-pop-body');
+      box.append(head, body);
+      overlay.append(box);
+      document.body.append(overlay);
+
+      const close = () => {
+        overlay.classList.remove('is-open');
+        document.body.style.overflow = '';
+      };
+
+      closeBtn.addEventListener('click', close);
+      overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && overlay.classList.contains('is-open')) close();
+      });
+
+      modal = { overlay, badge, openLink, body, close };
+      return modal;
+    }
+
+    // 渲染 Telegraph 节点树（防 XSS 白名单渲染）
+    function renderTelegraphNode(node) {
+      if (typeof node === 'string') return document.createTextNode(node);
+      if (!node || typeof node !== 'object') return document.createDocumentFragment();
+      const allowed = new Set(['p', 'h3', 'h4', 'blockquote', 'ul', 'ol', 'li', 'strong', 'b', 'em', 'i', 'u', 's', 'code', 'pre', 'br', 'hr', 'figure', 'figcaption', 'aside', 'a', 'img', 'video']);
+      const tag = (node.tag || '').toLowerCase();
+      if (!allowed.has(tag)) {
+        const frag = document.createDocumentFragment();
+        (node.children || []).forEach(c => frag.append(renderTelegraphNode(c)));
+        return frag;
+      }
+
+      const dom = document.createElement(tag);
+      const attrs = node.attrs || {};
+      if (tag === 'a') {
+        const href = safeUrl(attrs.href, 'https://telegra.ph');
+        if (href) {
+          dom.href = href;
+          dom.target = '_blank';
+          dom.rel = 'noopener noreferrer';
+        }
+      } else if (tag === 'img') {
+        const src = safeUrl(attrs.src, 'https://telegra.ph');
+        if (!src) return document.createDocumentFragment();
+        dom.src = src;
+        dom.loading = 'lazy';
+      } else if (tag === 'video') {
+        const src = safeUrl(attrs.src, 'https://telegra.ph');
+        if (!src) return document.createDocumentFragment();
+        dom.src = src;
+        dom.controls = true;
+        dom.playsInline = true;
+      }
+      (node.children || []).forEach(c => dom.append(renderTelegraphNode(c)));
+      return dom;
+    }
+
+    async function fetchTelegraph(target) {
+      const res = await fetch(`https://api.telegra.ph/getPage/${encodeURIComponent(target.path)}?return_content=true`);
+      const json = await res.json();
+      if (!json.ok || !json.result) throw new Error('无法读取该 Telegraph 页面');
+      const r = json.result;
+      const wrap = el('div', 'kawaii-pop-article');
+      if (r.title) wrap.append(el('h2', 'kawaii-pop-title', r.title));
+      const meta = [r.author_name, r.views ? `${r.views} 次阅读` : ''].filter(Boolean).join(' · ');
+      if (meta) wrap.append(el('div', 'kawaii-pop-meta', meta));
+      const content = el('div', 'kawaii-pop-rich');
+      (r.content || []).forEach(n => content.append(renderTelegraphNode(n)));
+      wrap.append(content);
+      return wrap;
+    }
+
+    function renderTweetBlock(tw, isQuote = false) {
+      const card = el('div', isQuote ? 'kawaii-pop-quote' : 'kawaii-pop-tweet');
+      const authorRow = el('div', 'kawaii-pop-author');
+      if (tw.avatar) {
+        const img = el('img', 'kawaii-pop-avatar');
+        img.src = tw.avatar;
+        img.alt = '';
+        authorRow.append(img);
+      }
+      const nameWrap = el('div');
+      nameWrap.append(el('div', 'kawaii-pop-name', tw.name || 'X User'));
+      if (tw.handle) nameWrap.append(el('div', 'kawaii-pop-handle', `@${tw.handle}`));
+      authorRow.append(nameWrap);
+      card.append(authorRow);
+
+      if (tw.articleTitle) card.append(el('h3', 'kawaii-pop-title', tw.articleTitle));
+      if (tw.text) card.append(el('div', 'kawaii-pop-text', tw.text));
+
+      if (tw.photos && tw.photos.length) {
+        const media = el('div', 'kawaii-pop-media');
+        tw.photos.forEach(src => {
+          const img = el('img');
+          img.src = src;
+          img.loading = 'lazy';
+          media.append(img);
+        });
+        card.append(media);
+      }
+      if (tw.videos && tw.videos.length) {
+        const media = el('div', 'kawaii-pop-media');
+        tw.videos.forEach(v => {
+          const video = el('video');
+          video.src = v.url;
+          if (v.thumb) video.poster = v.thumb;
+          video.controls = true;
+          video.playsInline = true;
+          media.append(video);
+        });
+        card.append(media);
+      }
+      if (tw.quote) card.append(renderTweetBlock(tw.quote, true));
+
+      const stats = [
+        tw.date,
+        tw.likes !== undefined ? `♥ ${tw.likes}` : '',
+        tw.retweets !== undefined ? `↻ ${tw.retweets}` : '',
+        tw.views !== undefined ? `👁 ${tw.views}` : ''
+      ].filter(Boolean).join(' · ');
+      if (stats) card.append(el('div', 'kawaii-pop-meta', stats));
+      return card;
+    }
+
+    async function fetchX(target) {
+      const normalizeFx = t => {
+        const articleBlocks = t.article?.content?.blocks;
+        const articleBody = Array.isArray(articleBlocks)
+          ? articleBlocks.map(b => b.text).filter(Boolean).join('\n\n')
+          : (t.article?.preview_text || '');
+        return {
+          name: t.author?.name,
+          handle: t.author?.screen_name,
+          avatar: safeUrl(t.author?.avatar_url),
+          articleTitle: t.article?.title || '',
+          text: articleBody || t.raw_text?.text || t.text || '',
+          date: t.created_at ? new Date(t.created_at).toLocaleString() : '',
+          likes: t.likes,
+          retweets: t.retweets,
+          views: t.views,
+          photos: (t.media?.photos || []).map(p => safeUrl(p.url)).filter(Boolean),
+          videos: (t.media?.videos || []).map(v => ({ url: safeUrl(v.url), thumb: safeUrl(v.thumbnail_url) })).filter(v => v.url),
+          quote: t.quote ? normalizeFx(t.quote) : null
+        };
+      };
+
+      try {
+        const res = await fetch(`https://api.fxtwitter.com/${encodeURIComponent(target.user)}/status/${target.id}`);
+        const json = await res.json();
+        if (json.code === 200 && json.tweet) return renderTweetBlock(normalizeFx(json.tweet));
+      } catch (_) {}
+
+      const res2 = await fetch(`https://api.vxtwitter.com/${encodeURIComponent(target.user)}/status/${target.id}`);
+      const j2 = await res2.json();
+      if (!j2 || (!j2.text && !j2.media_extended)) throw new Error('推文可能已被删除、设为私密或受限');
+      return renderTweetBlock({
+        name: j2.user_name,
+        handle: j2.user_screen_name,
+        avatar: safeUrl(j2.user_profile_image_url),
+        text: j2.text || '',
+        date: j2.date || '',
+        likes: j2.likes,
+        retweets: j2.retweets,
+        photos: (j2.media_extended || []).filter(m => m.type === 'image').map(m => safeUrl(m.url)).filter(Boolean),
+        videos: (j2.media_extended || []).filter(m => m.type === 'video' || m.type === 'gif').map(m => ({ url: safeUrl(m.url), thumb: safeUrl(m.thumbnail_url) })).filter(v => v.url)
+      });
+    }
+
+    async function fetchReddit(target) {
+      try {
+        const res = await fetch(`https://arctic-shift.photon-reddit.com/api/posts/ids?ids=${encodeURIComponent(target.id)}`);
+        const json = await res.json();
+        const post = Array.isArray(json.data) ? json.data[0] : null;
+        if (post) {
+          const wrap = el('div', 'kawaii-pop-article');
+          wrap.append(el('div', 'kawaii-pop-meta', `r/${post.subreddit || target.sub} · u/${post.author || 'unknown'} · ▲ ${post.score ?? '-'} · 💬 ${post.num_comments ?? '-'}`));
+          if (post.title) wrap.append(el('h2', 'kawaii-pop-title', post.title));
+          if (post.selftext) wrap.append(el('div', 'kawaii-pop-text', post.selftext));
+
+          const imgUrl = safeUrl(post.url);
+          if (imgUrl && /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(imgUrl)) {
+            const media = el('div', 'kawaii-pop-media');
+            const img = el('img');
+            img.src = imgUrl;
+            img.loading = 'lazy';
+            media.append(img);
+            wrap.append(media);
+          }
+
+          if (target.commentId) {
+            try {
+              const cRes = await fetch(`https://arctic-shift.photon-reddit.com/api/comments/ids?ids=${encodeURIComponent(target.commentId)}`);
+              const cJson = await cRes.json();
+              const c = Array.isArray(cJson.data) ? cJson.data[0] : null;
+              if (c && c.body) {
+                const quote = el('div', 'kawaii-pop-quote');
+                quote.append(el('div', 'kawaii-pop-meta', `指定评论 · u/${c.author || 'unknown'}`));
+                quote.append(el('div', 'kawaii-pop-text', c.body));
+                wrap.append(quote);
+              }
+            } catch (_) {}
+          }
+          return wrap;
+        }
+      } catch (_) {}
+
+      // 刚发布尚未进入归档库的新帖，降级为 Reddit 官方嵌入框
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const iframe = document.createElement('iframe');
+      iframe.className = 'kawaii-pop-iframe';
+      iframe.src = `https://embed.reddit.com/r/${encodeURIComponent(target.sub)}/comments/${encodeURIComponent(target.id)}/?embed=true&theme=${isDark ? 'dark' : 'light'}`;
+      iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups');
+      return iframe;
+    }
+
+    async function openPreview(target) {
+      const m = ensureModal();
+      const labels = { x: 'X / Twitter 全文预览', telegraph: 'Telegraph 全文预览', reddit: 'Reddit 全文预览' };
+      m.badge.textContent = labels[target.type] || '站内预览';
+      m.openLink.href = target.url;
+      m.overlay.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+
+      if (cache.has(target.url)) {
+        m.body.replaceChildren(cache.get(target.url).cloneNode(true));
+        return;
+      }
+
+      m.body.replaceChildren(el('div', 'kawaii-pop-loading', '正在拉取全文内容...'));
+      try {
+        let contentNode;
+        if (target.type === 'telegraph') contentNode = await fetchTelegraph(target);
+        else if (target.type === 'x') contentNode = await fetchX(target);
+        else contentNode = await fetchReddit(target);
+
+        cache.set(target.url, contentNode);
+        m.body.replaceChildren(contentNode.cloneNode(true));
+      } catch (err) {
+        const errBox = el('div', 'kawaii-pop-error');
+        errBox.append(el('p', '', `预览加载失败：${err.message || '网络受限或原帖不可访问'}`));
+        const retry = el('a', 'kawaii-pop-open', '直接前往原网页查看 ↗');
+        retry.href = target.url;
+        retry.target = '_blank';
+        retry.rel = 'noopener noreferrer';
+        errBox.append(retry);
+        m.body.replaceChildren(errBox);
+      }
+    }
+
+    // 为正文里的可预览纯文字链接加上小标记（不影响图片/卡片排版）
+    document.querySelectorAll('main a[href]').forEach(a => {
+      const target = matchTarget(a.href);
+      if (target && !a.querySelector('img, figure, video') && (a.textContent || '').trim().length > 0) {
+        a.classList.add('kawaii-previewable');
+      }
+    });
+
+    // 拦截正文内目标外链的左键点击（按住 Ctrl/Cmd 或中键仍直接新标签页打开）
+    document.addEventListener('click', e => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest && e.target.closest('main a[href]');
+      if (!a) return;
+      const target = matchTarget(a.href);
+      if (!target) return;
+      e.preventDefault();
+      openPreview(target);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initExternalPreview);
+  } else {
+    initExternalPreview();
+  }
