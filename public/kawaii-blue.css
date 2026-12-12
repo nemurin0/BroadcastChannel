@@ -1953,3 +1953,17 @@ html:not([data-theme="dark"]) body > p a:hover,
 html:not([data-theme="dark"]) footer ~ p a:hover {
   color: #1E88E5 !important;
 }
+/* === 浅色模式：普通加粗字体（排除超链接）改为深灰色 === */
+html:not([data-theme="dark"]) article,
+html:not([data-theme="dark"]) main .post,
+html:not([data-theme="dark"]) .post-content,
+html:not([data-theme="dark"]) .prose {
+  --tw-prose-bold: #4A5568 !important;
+}
+
+html:not([data-theme="dark"]) :is(article, main .post, .post-card, .message, .entry, .post-content) :is(b, strong):not(a *),
+html:not([data-theme="dark"]) :is(article, main .post, .post-card, .message, .entry, .post-content) :is(b, strong):not(a *) :is(u, i, em, s, del, ins, mark, span):not(a):not(a *),
+html:not([data-theme="dark"]) :is(article, main .post, .post-card, .message, .entry, .post-content) :is(u, i, em, s, del):not(a *):has(> :is(b, strong):not(:has(a))),
+html:not([data-theme="dark"]) .tgme_widget_message_document_title:not(a) {
+  color: #4A5568 !important;
+}
