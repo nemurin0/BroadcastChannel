@@ -1955,7 +1955,7 @@ html:not([data-theme="dark"]) footer ~ p a:hover {
 }
 /* === 浅色模式：普通加粗字体改为冷调浅灰（微调颜色只需改下方第一行色值） === */
 html:not([data-theme="dark"]) {
-  --kawaii-light-bold: #7C8E96;
+  --kawaii-light-bold: #CED3DC;
 }
 
 html:not([data-theme="dark"]) main {
