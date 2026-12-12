@@ -673,3 +673,22 @@
   } else {
     initDateAndForwardTime();
   }
+// === 10. 网页末尾 Material 3 Expressive 渐变半透明圆点装饰 ===
+  function initM3FooterDots() {
+    if (document.querySelector('.kawaii-m3-dots')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'kawaii-m3-dots';
+    wrap.setAttribute('aria-hidden', 'true');
+    for (let i = 1; i <= 7; i += 1) {
+      const dot = document.createElement('span');
+      dot.className = `kawaii-m3-dot d${i}`;
+      wrap.appendChild(dot);
+    }
+    document.body.appendChild(wrap);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initM3FooterDots);
+  } else {
+    initM3FooterDots();
+  }
