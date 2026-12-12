@@ -1392,15 +1392,14 @@ html[data-theme="dark"] .kawaii-fwd-origin-time {
     font-size: 11px !important;
   }
 }
-/* === 四周边缘「能量微光」背景效果（仅环绕视口四边，中间完全保持纯净） === */
+/* === 1. 四周边缘「能量微光 + Luminous Gradients Visual Pulse」（中间完全纯净） === */
 body {
   position: relative !important;
   min-height: 100vh !important;
   isolation: isolate !important;
 }
 
-body::before,
-body::after {
+body::before {
   content: "" !important;
   position: fixed !important;
   inset: 0 !important;
@@ -1409,56 +1408,241 @@ body::after {
   will-change: opacity !important;
 }
 
-/* 浅色模式：宝宝蓝主光晕（#64B5F6）+ 偏青亮蓝能量叠层（#6CD4FF） */
+/* 脉冲层外扩 40px 溢出缓冲，保证缩放呼吸时视口四边永不露缝、也不产生滚动条 */
+body::after {
+  content: "" !important;
+  position: fixed !important;
+  inset: -40px !important;
+  pointer-events: none !important;
+  z-index: -1 !important;
+  will-change: opacity, transform !important;
+}
+
+/* 浅色模式：宝宝蓝基底（#64B5F6）+ 亮青/长春花蓝视觉脉冲 */
 body::before {
-  box-shadow: inset 0 0 54px rgba(100, 181, 246, 0.24) !important;
+  box-shadow: inset 0 0 56px rgba(100, 181, 246, 0.24) !important;
   background:
-    radial-gradient(ellipse 72% 18% at 28% 0%, rgba(100, 181, 246, 0.36) 0%, rgba(144, 202, 249, 0.14) 55%, transparent 100%),
-    radial-gradient(ellipse 72% 18% at 72% 100%, rgba(100, 181, 246, 0.36) 0%, rgba(144, 202, 249, 0.14) 55%, transparent 100%),
-    radial-gradient(ellipse 18% 72% at 0% 66%, rgba(100, 181, 246, 0.34) 0%, rgba(144, 202, 249, 0.12) 55%, transparent 100%),
-    radial-gradient(ellipse 18% 72% at 100% 34%, rgba(100, 181, 246, 0.34) 0%, rgba(144, 202, 249, 0.12) 55%, transparent 100%) !important;
-  animation: kawaii-energy-a 9s ease-in-out infinite !important;
+    radial-gradient(ellipse 72% 17% at 28% 0%, rgba(100, 181, 246, 0.36) 0%, rgba(144, 202, 249, 0.14) 55%, transparent 100%),
+    radial-gradient(ellipse 72% 17% at 72% 100%, rgba(100, 181, 246, 0.36) 0%, rgba(144, 202, 249, 0.14) 55%, transparent 100%),
+    radial-gradient(ellipse 17% 72% at 0% 66%, rgba(100, 181, 246, 0.34) 0%, rgba(144, 202, 249, 0.12) 55%, transparent 100%),
+    radial-gradient(ellipse 17% 72% at 100% 34%, rgba(100, 181, 246, 0.34) 0%, rgba(144, 202, 249, 0.12) 55%, transparent 100%) !important;
+  animation: kawaii-energy-ambient 10s ease-in-out infinite !important;
 }
 
 body::after {
   background:
-    radial-gradient(ellipse 68% 17% at 74% 0%, rgba(108, 212, 255, 0.30) 0%, rgba(129, 212, 250, 0.10) 55%, transparent 100%),
-    radial-gradient(ellipse 68% 17% at 26% 100%, rgba(108, 212, 255, 0.30) 0%, rgba(129, 212, 250, 0.10) 55%, transparent 100%),
-    radial-gradient(ellipse 17% 68% at 0% 30%, rgba(108, 212, 255, 0.28) 0%, rgba(129, 212, 250, 0.10) 55%, transparent 100%),
-    radial-gradient(ellipse 17% 68% at 100% 70%, rgba(108, 212, 255, 0.28) 0%, rgba(129, 212, 250, 0.10) 55%, transparent 100%) !important;
-  animation: kawaii-energy-b 13s ease-in-out infinite !important;
+    radial-gradient(ellipse 58% 15% at 70% 2%, rgba(108, 212, 255, 0.42) 0%, rgba(141, 168, 255, 0.18) 46%, transparent 100%),
+    radial-gradient(ellipse 58% 15% at 30% 98%, rgba(141, 168, 255, 0.34) 0%, rgba(108, 212, 255, 0.16) 46%, transparent 100%),
+    radial-gradient(ellipse 15% 58% at 2% 32%, rgba(108, 212, 255, 0.38) 0%, rgba(141, 168, 255, 0.14) 46%, transparent 100%),
+    radial-gradient(ellipse 15% 58% at 98% 68%, rgba(141, 168, 255, 0.32) 0%, rgba(108, 212, 255, 0.15) 46%, transparent 100%) !important;
+  animation: kawaii-luminous-pulse 8.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite !important;
 }
 
-/* 深色模式：文本框冰蓝主光晕（#AAC6E9）+ 柔和亮冰蓝叠层（#8EB9F0） */
+/* 深色模式：文本框冰蓝基底（#AAC6E9）+ 柔和流光冰蓝/长春花蓝视觉脉冲 */
 html[data-theme="dark"] body::before {
-  box-shadow: inset 0 0 60px rgba(170, 198, 233, 0.20) !important;
+  box-shadow: inset 0 0 62px rgba(170, 198, 233, 0.22) !important;
   background:
-    radial-gradient(ellipse 72% 18% at 28% 0%, rgba(170, 198, 233, 0.30) 0%, rgba(170, 198, 233, 0.10) 55%, transparent 100%),
-    radial-gradient(ellipse 72% 18% at 72% 100%, rgba(170, 198, 233, 0.30) 0%, rgba(170, 198, 233, 0.10) 55%, transparent 100%),
-    radial-gradient(ellipse 18% 72% at 0% 66%, rgba(170, 198, 233, 0.28) 0%, rgba(170, 198, 233, 0.09) 55%, transparent 100%),
-    radial-gradient(ellipse 18% 72% at 100% 34%, rgba(170, 198, 233, 0.28) 0%, rgba(170, 198, 233, 0.09) 55%, transparent 100%) !important;
+    radial-gradient(ellipse 72% 17% at 28% 0%, rgba(170, 198, 233, 0.32) 0%, rgba(170, 198, 233, 0.10) 55%, transparent 100%),
+    radial-gradient(ellipse 72% 17% at 72% 100%, rgba(170, 198, 233, 0.32) 0%, rgba(170, 198, 233, 0.10) 55%, transparent 100%),
+    radial-gradient(ellipse 17% 72% at 0% 66%, rgba(170, 198, 233, 0.30) 0%, rgba(170, 198, 233, 0.09) 55%, transparent 100%),
+    radial-gradient(ellipse 17% 72% at 100% 34%, rgba(170, 198, 233, 0.30) 0%, rgba(170, 198, 233, 0.09) 55%, transparent 100%) !important;
 }
 
 html[data-theme="dark"] body::after {
   background:
-    radial-gradient(ellipse 68% 17% at 74% 0%, rgba(142, 185, 240, 0.24) 0%, rgba(196, 220, 250, 0.08) 55%, transparent 100%),
-    radial-gradient(ellipse 68% 17% at 26% 100%, rgba(142, 185, 240, 0.24) 0%, rgba(196, 220, 250, 0.08) 55%, transparent 100%),
-    radial-gradient(ellipse 17% 68% at 0% 30%, rgba(142, 185, 240, 0.22) 0%, rgba(196, 220, 250, 0.07) 55%, transparent 100%),
-    radial-gradient(ellipse 17% 68% at 100% 70%, rgba(142, 185, 240, 0.22) 0%, rgba(196, 220, 250, 0.07) 55%, transparent 100%) !important;
+    radial-gradient(ellipse 58% 15% at 70% 2%, rgba(170, 198, 233, 0.38) 0%, rgba(124, 156, 224, 0.16) 48%, transparent 100%),
+    radial-gradient(ellipse 58% 15% at 30% 98%, rgba(124, 156, 224, 0.32) 0%, rgba(142, 185, 240, 0.15) 48%, transparent 100%),
+    radial-gradient(ellipse 15% 58% at 2% 32%, rgba(142, 185, 240, 0.34) 0%, rgba(170, 198, 233, 0.14) 48%, transparent 100%),
+    radial-gradient(ellipse 15% 58% at 98% 68%, rgba(124, 156, 224, 0.30) 0%, rgba(170, 198, 233, 0.14) 48%, transparent 100%) !important;
 }
 
-/* 两组错峰周期的柔和呼吸动画，仅触发 GPU 透明度合成，零卡顿 */
-@keyframes kawaii-energy-a {
-  0%, 100% { opacity: 0.62; }
+@keyframes kawaii-energy-ambient {
+  0%, 100% { opacity: 0.68; }
   50% { opacity: 1; }
 }
 
-@keyframes kawaii-energy-b {
-  0%, 100% { opacity: 0.95; }
-  50% { opacity: 0.38; }
+/* 平静的视觉脉冲：光晕轻微向内舒张并提亮，再柔和退回边缘 */
+@keyframes kawaii-luminous-pulse {
+  0%, 100% {
+    opacity: 0.28;
+    transform: scale(1.03);
+  }
+  50% {
+    opacity: 0.96;
+    transform: scale(0.99);
+  }
 }
 
-/* 手机窄屏收窄左右两侧光晕宽度，避免挤压消息卡片 */
+/* === 2. 搜索框悬停 / 聚焦：Google AI 风格柔和能量发光外环 === */
+header form:has(input) {
+  transition: box-shadow 0.32s ease, border-color 0.32s ease !important;
+}
+
+/* 空心流光渐变外环（不占用 ::before，完好保留左侧三个大耳狗挂件） */
+header form:has(input)::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: -3px !important;
+  padding: 2.5px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(120deg, #6CD4FF, #64B5F6, #8DA8FF, #6CD4FF) !important;
+  background-size: 240% 240% !important;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
+  -webkit-mask-composite: xor !important;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
+  mask-composite: exclude !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  z-index: 4 !important;
+  transition: opacity 0.32s ease !important;
+}
+
+header form:has(input):hover {
+  box-shadow:
+    -4px 0 14px rgba(108, 212, 255, 0.42),
+    4px 0 14px rgba(141, 168, 255, 0.34),
+    0 0 18px rgba(100, 181, 246, 0.36) !important;
+}
+
+header form:has(input):hover::after {
+  opacity: 0.65 !important;
+  animation: kawaii-search-glow-flow 4.5s ease infinite !important;
+}
+
+header form:has(input):focus-within {
+  border-color: rgba(100, 181, 246, 0.85) !important;
+  box-shadow:
+    -6px 0 18px rgba(108, 212, 255, 0.56),
+    6px 0 18px rgba(141, 168, 255, 0.46),
+    0 0 26px rgba(100, 181, 246, 0.50) !important;
+}
+
+header form:has(input):focus-within::after {
+  opacity: 1 !important;
+  animation: kawaii-search-glow-flow 3.2s linear infinite !important;
+}
+
+/* 深色模式搜索框发光外环（冰蓝 #AAC6E9 + 长春花蓝流光） */
+html[data-theme="dark"] header form:has(input)::after {
+  background: linear-gradient(120deg, #AAC6E9, #7C9CE0, #89D4FF, #AAC6E9) !important;
+  background-size: 240% 240% !important;
+}
+
+html[data-theme="dark"] header form:has(input):hover {
+  box-shadow:
+    -4px 0 14px rgba(170, 198, 233, 0.36),
+    4px 0 14px rgba(124, 156, 224, 0.32),
+    0 0 18px rgba(170, 198, 233, 0.30) !important;
+}
+
+html[data-theme="dark"] header form:has(input):focus-within {
+  border-color: rgba(170, 198, 233, 0.92) !important;
+  box-shadow:
+    -6px 0 20px rgba(170, 198, 233, 0.52),
+    6px 0 20px rgba(124, 156, 224, 0.46),
+    0 0 28px rgba(137, 212, 255, 0.36) !important;
+}
+
+@keyframes kawaii-search-glow-flow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* === 3. 网页末尾 Material 3 Expressive 风格渐变半透明圆点 === */
+.kawaii-m3-dots {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  margin: 4px auto 38px !important;
+  padding: 10px 16px !important;
+  width: fit-content !important;
+  user-select: none !important;
+}
+
+.kawaii-m3-dot {
+  display: inline-block !important;
+  border-radius: 50% !important;
+  position: relative !important;
+  flex-shrink: 0 !important;
+  transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+  animation: kawaii-m3-float var(--dur, 6s) ease-in-out var(--delay, 0s) infinite !important;
+}
+
+.kawaii-m3-dot:hover {
+  transform: scale(1.22) translateY(-3px) !important;
+}
+
+/* 7 枚大小错落、中间三枚微叠印的 Expressive 韵律排版 */
+.kawaii-m3-dot.d1 { width: 10px !important; height: 10px !important; --y: 4px; --dur: 6.2s; --delay: -0.4s; }
+.kawaii-m3-dot.d2 { width: 18px !important; height: 18px !important; --y: -3px; --dur: 7.4s; --delay: -1.8s; }
+.kawaii-m3-dot.d3 { width: 30px !important; height: 30px !important; margin-right: -8px !important; --y: 3px; --dur: 6.8s; --delay: -0.9s; }
+.kawaii-m3-dot.d4 { width: 42px !important; height: 42px !important; z-index: 2 !important; --y: -4px; --dur: 8.2s; --delay: -2.4s; }
+.kawaii-m3-dot.d5 { width: 26px !important; height: 26px !important; margin-left: -8px !important; --y: 4px; --dur: 7.0s; --delay: -3.1s; }
+.kawaii-m3-dot.d6 { width: 15px !important; height: 15px !important; --y: -2px; --dur: 6.4s; --delay: -1.2s; }
+.kawaii-m3-dot.d7 { width: 9px !important; height: 9px !important; --y: 3px; --dur: 5.8s; --delay: -2.0s; }
+
+/* 浅色模式圆点：宝宝蓝 / 天空青 / 柔长春花蓝半透明球面渐变 */
+.kawaii-m3-dot.d1,
+.kawaii-m3-dot.d7 {
+  background: radial-gradient(circle at 30% 28%, rgba(144, 202, 249, 0.78), rgba(100, 181, 246, 0.34)) !important;
+}
+
+.kawaii-m3-dot.d2,
+.kawaii-m3-dot.d6 {
+  background: radial-gradient(circle at 30% 28%, rgba(128, 222, 255, 0.72), rgba(100, 181, 246, 0.30)) !important;
+  box-shadow: 0 4px 12px rgba(100, 181, 246, 0.18) !important;
+}
+
+.kawaii-m3-dot.d3 {
+  background: radial-gradient(circle at 28% 26%, rgba(154, 180, 255, 0.68), rgba(100, 181, 246, 0.26)) !important;
+  box-shadow: 0 6px 16px rgba(120, 160, 250, 0.20) !important;
+}
+
+.kawaii-m3-dot.d4 {
+  background: radial-gradient(circle at 30% 26%, rgba(179, 229, 252, 0.82), rgba(100, 181, 246, 0.44) 56%, rgba(130, 165, 255, 0.22) 100%) !important;
+  box-shadow: 0 8px 22px rgba(100, 181, 246, 0.26), inset 0 1px 2px rgba(255, 255, 255, 0.75) !important;
+}
+
+.kawaii-m3-dot.d5 {
+  background: radial-gradient(circle at 32% 28%, rgba(108, 212, 255, 0.68), rgba(66, 165, 245, 0.26)) !important;
+  box-shadow: 0 6px 16px rgba(100, 181, 246, 0.20) !important;
+}
+
+/* 深色模式圆点：文本框冰蓝（#AAC6E9）/ 长春花蓝 / 雾霾深蓝半透明发光球面 */
+html[data-theme="dark"] .kawaii-m3-dot.d1,
+html[data-theme="dark"] .kawaii-m3-dot.d7 {
+  background: radial-gradient(circle at 30% 28%, rgba(170, 198, 233, 0.62), rgba(74, 100, 143, 0.26)) !important;
+}
+
+html[data-theme="dark"] .kawaii-m3-dot.d2,
+html[data-theme="dark"] .kawaii-m3-dot.d6 {
+  background: radial-gradient(circle at 30% 28%, rgba(142, 185, 240, 0.58), rgba(74, 100, 143, 0.22)) !important;
+  box-shadow: 0 4px 14px rgba(170, 198, 233, 0.16) !important;
+}
+
+html[data-theme="dark"] .kawaii-m3-dot.d3 {
+  background: radial-gradient(circle at 28% 26%, rgba(124, 156, 224, 0.56), rgba(39, 55, 82, 0.28)) !important;
+  box-shadow: 0 6px 18px rgba(124, 156, 224, 0.18) !important;
+}
+
+html[data-theme="dark"] .kawaii-m3-dot.d4 {
+  background: radial-gradient(circle at 30% 26%, rgba(212, 230, 250, 0.68), rgba(170, 198, 233, 0.36) 56%, rgba(124, 156, 224, 0.16) 100%) !important;
+  box-shadow: 0 8px 24px rgba(170, 198, 233, 0.22), inset 0 1px 2px rgba(230, 240, 255, 0.45) !important;
+}
+
+html[data-theme="dark"] .kawaii-m3-dot.d5 {
+  background: radial-gradient(circle at 32% 28%, rgba(137, 212, 255, 0.50), rgba(64, 91, 136, 0.26)) !important;
+  box-shadow: 0 6px 18px rgba(137, 212, 255, 0.16) !important;
+}
+
+@keyframes kawaii-m3-float {
+  0%, 100% { transform: translateY(var(--y, 0px)) scale(1); }
+  50% { transform: translateY(calc(var(--y, 0px) - 5px)) scale(1.04); }
+}
+
+/* 手机窄屏收窄左右脉冲宽度并微缩底部圆点 */
 @media (max-width: 768px) {
   body::before {
     box-shadow: inset 0 0 36px rgba(100, 181, 246, 0.20) !important;
@@ -1471,14 +1655,14 @@ html[data-theme="dark"] body::after {
 
   body::after {
     background:
-      radial-gradient(ellipse 76% 12% at 72% 0%, rgba(108, 212, 255, 0.26) 0%, transparent 100%),
-      radial-gradient(ellipse 76% 12% at 28% 100%, rgba(108, 212, 255, 0.26) 0%, transparent 100%),
-      radial-gradient(ellipse 10% 64% at 0% 32%, rgba(108, 212, 255, 0.20) 0%, transparent 100%),
-      radial-gradient(ellipse 10% 64% at 100% 68%, rgba(108, 212, 255, 0.20) 0%, transparent 100%) !important;
+      radial-gradient(ellipse 70% 12% at 70% 2%, rgba(108, 212, 255, 0.34) 0%, rgba(141, 168, 255, 0.14) 50%, transparent 100%),
+      radial-gradient(ellipse 70% 12% at 30% 98%, rgba(141, 168, 255, 0.28) 0%, rgba(108, 212, 255, 0.12) 50%, transparent 100%),
+      radial-gradient(ellipse 10% 60% at 2% 32%, rgba(108, 212, 255, 0.24) 0%, transparent 100%),
+      radial-gradient(ellipse 10% 60% at 98% 68%, rgba(141, 168, 255, 0.22) 0%, transparent 100%) !important;
   }
 
   html[data-theme="dark"] body::before {
-    box-shadow: inset 0 0 40px rgba(170, 198, 233, 0.16) !important;
+    box-shadow: inset 0 0 40px rgba(170, 198, 233, 0.18) !important;
     background:
       radial-gradient(ellipse 80% 13% at 30% 0%, rgba(170, 198, 233, 0.28) 0%, transparent 100%),
       radial-gradient(ellipse 80% 13% at 70% 100%, rgba(170, 198, 233, 0.28) 0%, transparent 100%),
@@ -1488,18 +1672,28 @@ html[data-theme="dark"] body::after {
 
   html[data-theme="dark"] body::after {
     background:
-      radial-gradient(ellipse 76% 12% at 72% 0%, rgba(142, 185, 240, 0.22) 0%, transparent 100%),
-      radial-gradient(ellipse 76% 12% at 28% 100%, rgba(142, 185, 240, 0.22) 0%, transparent 100%),
-      radial-gradient(ellipse 10% 64% at 0% 32%, rgba(142, 185, 240, 0.18) 0%, transparent 100%),
-      radial-gradient(ellipse 10% 64% at 100% 68%, rgba(142, 185, 240, 0.18) 0%, transparent 100%) !important;
+      radial-gradient(ellipse 70% 12% at 70% 2%, rgba(170, 198, 233, 0.30) 0%, rgba(124, 156, 224, 0.12) 50%, transparent 100%),
+      radial-gradient(ellipse 70% 12% at 30% 98%, rgba(124, 156, 224, 0.26) 0%, rgba(170, 198, 233, 0.10) 50%, transparent 100%),
+      radial-gradient(ellipse 10% 60% at 2% 32%, rgba(142, 185, 240, 0.22) 0%, transparent 100%),
+      radial-gradient(ellipse 10% 60% at 98% 68%, rgba(124, 156, 224, 0.20) 0%, transparent 100%) !important;
+  }
+
+  .kawaii-m3-dots {
+    transform: scale(0.88) !important;
+    margin: 0 auto 28px !important;
   }
 }
 
-/* 遵循系统“减弱动态效果”设置，自动改为静止边缘微光 */
+/* 遵循系统“减弱动态效果”偏好，自动退化为静止微光 */
 @media (prefers-reduced-motion: reduce) {
   body::before,
-  body::after {
+  body::after,
+  .kawaii-m3-dot,
+  header form:has(input)::after {
     animation: none !important;
-    opacity: 0.8 !important;
+  }
+  body::after {
+    opacity: 0.72 !important;
+    transform: none !important;
   }
 }
