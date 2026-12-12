@@ -1899,3 +1899,15 @@ html[data-theme="dark"] body > p a:hover,
 html[data-theme="dark"] footer ~ p a:hover {
   color: #FFFFFF !important;
 }
+/* 深色模式：仅修正页码微调键内部的上下三角图标颜色 */
+html[data-theme="dark"] .kawaii-pg-step svg,
+html[data-theme="dark"] .kawaii-pg-step svg path {
+  color: #AAC6E9 !important;
+  fill: #AAC6E9 !important;
+}
+
+html[data-theme="dark"] .kawaii-pg-step:hover svg,
+html[data-theme="dark"] .kawaii-pg-step:hover svg path {
+  color: #273752 !important;
+  fill: #273752 !important;
+}
