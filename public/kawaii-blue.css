@@ -1477,6 +1477,7 @@ header form:has(input) {
   transition: box-shadow 0.32s ease, border-color 0.32s ease !important;
 }
 
+/* 空心流光渐变外环（不占用 ::before，完好保留左侧三个大耳狗挂件） */
 header form:has(input)::after {
   content: "" !important;
   position: absolute !important;
@@ -1520,6 +1521,7 @@ header form:has(input):focus-within::after {
   animation: kawaii-search-glow-flow 3.2s linear infinite !important;
 }
 
+/* 深色模式搜索框发光外环（冰蓝 #AAC6E9 + 长春花蓝流光） */
 html[data-theme="dark"] header form:has(input)::after {
   background: linear-gradient(120deg, #AAC6E9, #7C9CE0, #89D4FF, #AAC6E9) !important;
   background-size: 240% 240% !important;
@@ -1537,4 +1539,81 @@ html[data-theme="dark"] header form:has(input):focus-within {
   box-shadow:
     -6px 0 20px rgba(170, 198, 233, 0.52),
     6px 0 20px rgba(124, 156, 224, 0.46),
-    0 0 28px rgba(137, 212, 2
+    0 0 28px rgba(137, 212, 255, 0.36) !important;
+}
+
+@keyframes kawaii-search-glow-flow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+/* === 网页末尾：M3 Expressive 渐变发光点阵（纯 CSS 错位六边形） === */
+.kawaii-m3-dot {
+  display: none !important;
+}
+
+.kawaii-m3-dots {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  height: 300px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  overflow: hidden !important;
+  z-index: -1 !important;
+  /* 外层椭圆羽化：页脚留白中心清晰，向上没入消息框、向底/两侧融入边缘微光处渐隐 */
+  -webkit-mask-image: radial-gradient(ellipse 46% 40% at 50% 62%, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.88) 32%, rgba(0, 0, 0, 0.28) 66%, transparent 100%) !important;
+  mask-image: radial-gradient(ellipse 46% 40% at 50% 62%, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.88) 32%, rgba(0, 0, 0, 0.28) 66%, transparent 100%) !important;
+}
+
+/* 浅色模式：宝宝蓝对角渐变 + 双层错位六边形发光点阵 */
+.kawaii-m3-dots::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  background: linear-gradient(135deg, rgba(66, 165, 245, 0.82) 0%, rgba(100, 181, 246, 0.68) 50%, rgba(141, 168, 255, 0.36) 100%) !important;
+  -webkit-mask-image:
+    radial-gradient(circle at center, #000 0px, #000 1.6px, rgba(0, 0, 0, 0.35) 2.7px, transparent 3.8px),
+    radial-gradient(circle at center, #000 0px, #000 1.6px, rgba(0, 0, 0, 0.35) 2.7px, transparent 3.8px) !important;
+  mask-image:
+    radial-gradient(circle at center, #000 0px, #000 1.6px, rgba(0, 0, 0, 0.35) 2.7px, transparent 3.8px),
+    radial-gradient(circle at center, #000 0px, #000 1.6px, rgba(0, 0, 0, 0.35) 2.7px, transparent 3.8px) !important;
+  -webkit-mask-size: 16px 28px, 16px 28px !important;
+  mask-size: 16px 28px, 16px 28px !important;
+  -webkit-mask-position: 0 0, 8px 14px !important;
+  mask-position: 0 0, 8px 14px !important;
+  -webkit-mask-repeat: repeat, repeat !important;
+  mask-repeat: repeat, repeat !important;
+  -webkit-mask-composite: source-over !important;
+  mask-composite: add !important;
+  animation: kawaii-dots-breathe 9s ease-in-out infinite !important;
+}
+
+/* 深色模式：亮冰蓝高光 → 文本框冰蓝（#AAC6E9）→ 柔蓝紫 */
+html[data-theme="dark"] .kawaii-m3-dots::before {
+  background: linear-gradient(135deg, rgba(214, 231, 252, 0.90) 0%, rgba(170, 198, 233, 0.74) 48%, rgba(117, 149, 218, 0.40) 100%) !important;
+}
+
+@keyframes kawaii-dots-breathe {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 0.98; }
+}
+
+@media (max-width: 768px) {
+  .kawaii-m3-dots {
+    height: 240px !important;
+    -webkit-mask-image: radial-gradient(ellipse 58% 42% at 50% 62%, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.88) 32%, rgba(0, 0, 0, 0.30) 64%, transparent 100%) !important;
+    mask-image: radial-gradient(ellipse 58% 42% at 50% 62%, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.88) 32%, rgba(0, 0, 0, 0.30) 64%, transparent 100%) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kawaii-m3-dots::before {
+    animation: none !important;
+    opacity: 0.85 !important;
+  }
+}
