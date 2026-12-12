@@ -1650,3 +1650,99 @@ html[data-theme="dark"] body > p {
     opacity: 0.92 !important;
   }
 }
+/* === 底部全量数字页码条 + 页码直达 + 年月归档选择器 === */
+.kawaii-pager-wrap {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin: 24px 0 8px !important;
+}
+
+.kawaii-pager-row,
+.kawaii-pager-jump {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+}
+
+.kawaii-pg-btn {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  background: #FFFFFFE6 !important;
+  border: 2px solid #FFFFFF !important;
+  color: #3A6EA5 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 2px 8px #90CAF933 !important;
+  transition: all 0.2s ease !important;
+}
+
+.kawaii-pg-btn.is-pill {
+  width: auto !important;
+  padding: 0 11px !important;
+  border-radius: 999px !important;
+}
+
+.kawaii-pg-btn:not(.is-disabled):hover,
+.kawaii-pg-btn.is-active {
+  background: #64B5F6 !important;
+  border-color: #64B5F6 !important;
+  color: #FFFFFF !important;
+}
+
+.kawaii-pg-btn.is-disabled {
+  opacity: 0.45 !important;
+  pointer-events: none !important;
+}
+
+.kawaii-pg-dots {
+  color: #3A6EA5 !important;
+  font-weight: 700 !important;
+  padding: 0 2px !important;
+}
+
+.kawaii-pg-input,
+.kawaii-pg-select,
+.kawaii-pg-go {
+  height: 34px !important;
+  border-radius: 999px !important;
+  border: 2px solid #FFFFFF !important;
+  background: #FFFFFFE6 !important;
+  color: #3A6EA5 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  box-shadow: 0 2px 8px #90CAF933 !important;
+  outline: none !important;
+}
+
+.kawaii-pg-input {
+  width: 92px !important;
+  padding: 0 10px !important;
+  text-align: center !important;
+}
+
+.kawaii-pg-go {
+  padding: 0 14px !important;
+  cursor: pointer !important;
+  background: #E3F2FD !important;
+}
+
+.kawaii-pg-go:hover {
+  background: #64B5F6 !important;
+  color: #FFFFFF !important;
+}
+
+.kawaii-pg-select {
+  padding: 0 12px !important;
+  cursor: pointer !important;
+}
