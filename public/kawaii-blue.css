@@ -1547,7 +1547,7 @@ html[data-theme="dark"] header form:has(input):focus-within {
   50% { background-position: 100% 50%; }
   100% { background-position: 0% 50%; }
 }
-/* === 网页末尾：M3 Expressive 渐变发光点阵（纯 CSS 错位六边形） === */
+/* === 网页末尾：高清矢量 M3 渐变发光点阵（大范围覆盖空白区 + 锐利点阵与柔光分层） === */
 .kawaii-m3-dot {
   display: none !important;
 }
@@ -1558,34 +1558,51 @@ html[data-theme="dark"] header form:has(input):focus-within {
   right: 0 !important;
   bottom: 0 !important;
   width: 100% !important;
-  height: 300px !important;
+  height: 520px !important;
   margin: 0 !important;
   padding: 0 !important;
   pointer-events: none !important;
   user-select: none !important;
   overflow: hidden !important;
   z-index: -1 !important;
-  /* 外层椭圆羽化：页脚留白中心清晰，向上没入消息框、向底/两侧融入边缘微光处渐隐 */
-  -webkit-mask-image: radial-gradient(ellipse 46% 40% at 50% 62%, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.88) 32%, rgba(0, 0, 0, 0.28) 66%, transparent 100%) !important;
-  mask-image: radial-gradient(ellipse 46% 40% at 50% 62%, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.88) 32%, rgba(0, 0, 0, 0.28) 66%, transparent 100%) !important;
+  /* 大范围椭圆羽化：覆盖翻页区与页脚绝大部分留白，顶部柔和没入消息框下沿，底边与左右边缘消融进微光 */
+  -webkit-mask-image: radial-gradient(ellipse 49% 46% at 50% 54%, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.96) 56%, rgba(0, 0, 0, 0.48) 78%, rgba(0, 0, 0, 0.12) 92%, transparent 100%) !important;
+  mask-image: radial-gradient(ellipse 49% 46% at 50% 54%, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.96) 56%, rgba(0, 0, 0, 0.48) 78%, rgba(0, 0, 0, 0.12) 92%, transparent 100%) !important;
 }
 
-/* 浅色模式：宝宝蓝对角渐变 + 双层错位六边形发光点阵 */
+/* 上层（::before）：纯矢量 SVG 锐利圆点，高分屏下边缘清晰不发虚（20×36 整数像素错位六边形） */
 .kawaii-m3-dots::before {
   content: "" !important;
   position: absolute !important;
   inset: 0 !important;
-  background: linear-gradient(135deg, rgba(66, 165, 245, 0.82) 0%, rgba(100, 181, 246, 0.68) 50%, rgba(141, 168, 255, 0.36) 100%) !important;
+  z-index: 2 !important;
+  background: linear-gradient(135deg, rgba(66, 165, 245, 0.88) 0%, rgba(100, 181, 246, 0.76) 52%, rgba(141, 168, 255, 0.56) 100%) !important;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='36' viewBox='0 0 20 36'%3E%3Ccircle cx='5' cy='9' r='2.15' fill='black'/%3E%3Ccircle cx='15' cy='27' r='2.15' fill='black'/%3E%3C/svg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='36' viewBox='0 0 20 36'%3E%3Ccircle cx='5' cy='9' r='2.15' fill='black'/%3E%3Ccircle cx='15' cy='27' r='2.15' fill='black'/%3E%3C/svg%3E") !important;
+  -webkit-mask-size: 20px 36px !important;
+  mask-size: 20px 36px !important;
+  -webkit-mask-repeat: repeat !important;
+  mask-repeat: repeat !important;
+  animation: kawaii-dots-breathe 9s ease-in-out infinite !important;
+}
+
+/* 下层（::after）：与上层严格对齐的柔和氛围光晕，还原壁纸的微发光质感而不模糊圆点本体 */
+.kawaii-m3-dots::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 1 !important;
+  background: linear-gradient(135deg, rgba(108, 212, 255, 0.52) 0%, rgba(100, 181, 246, 0.42) 52%, rgba(141, 168, 255, 0.28) 100%) !important;
   -webkit-mask-image:
-    radial-gradient(circle at center, #000 0px, #000 1.6px, rgba(0, 0, 0, 0.35) 2.7px, transparent 3.8px),
-    radial-gradient(circle at center, #000 0px, #000 1.6px, rgba(0, 0, 0, 0.35) 2.7px, transparent 3.8px) !important;
+    radial-gradient(circle at center, rgba(0, 0, 0, 0.42) 0px, rgba(0, 0, 0, 0.16) 4px, transparent 7.5px),
+    radial-gradient(circle at center, rgba(0, 0, 0, 0.42) 0px, rgba(0, 0, 0, 0.16) 4px, transparent 7.5px) !important;
   mask-image:
-    radial-gradient(circle at center, #000 0px, #000 1.6px, rgba(0, 0, 0, 0.35) 2.7px, transparent 3.8px),
-    radial-gradient(circle at center, #000 0px, #000 1.6px, rgba(0, 0, 0, 0.35) 2.7px, transparent 3.8px) !important;
-  -webkit-mask-size: 16px 28px, 16px 28px !important;
-  mask-size: 16px 28px, 16px 28px !important;
-  -webkit-mask-position: 0 0, 8px 14px !important;
-  mask-position: 0 0, 8px 14px !important;
+    radial-gradient(circle at center, rgba(0, 0, 0, 0.42) 0px, rgba(0, 0, 0, 0.16) 4px, transparent 7.5px),
+    radial-gradient(circle at center, rgba(0, 0, 0, 0.42) 0px, rgba(0, 0, 0, 0.16) 4px, transparent 7.5px) !important;
+  -webkit-mask-size: 20px 36px, 20px 36px !important;
+  mask-size: 20px 36px, 20px 36px !important;
+  -webkit-mask-position: -5px -9px, 5px 9px !important;
+  mask-position: -5px -9px, 5px 9px !important;
   -webkit-mask-repeat: repeat, repeat !important;
   mask-repeat: repeat, repeat !important;
   -webkit-mask-composite: source-over !important;
@@ -1593,27 +1610,43 @@ html[data-theme="dark"] header form:has(input):focus-within {
   animation: kawaii-dots-breathe 9s ease-in-out infinite !important;
 }
 
-/* 深色模式：亮冰蓝高光 → 文本框冰蓝（#AAC6E9）→ 柔蓝紫 */
+/* 深色模式：高清冰蓝高光（#DCEBFE）→ 文本框冰蓝（#AAC6E9）→ 柔蓝紫（#7D9CE0） */
 html[data-theme="dark"] .kawaii-m3-dots::before {
-  background: linear-gradient(135deg, rgba(214, 231, 252, 0.90) 0%, rgba(170, 198, 233, 0.74) 48%, rgba(117, 149, 218, 0.40) 100%) !important;
+  background: linear-gradient(135deg, rgba(220, 235, 254, 0.96) 0%, rgba(170, 198, 233, 0.86) 52%, rgba(125, 156, 224, 0.64) 100%) !important;
+}
+
+html[data-theme="dark"] .kawaii-m3-dots::after {
+  background: linear-gradient(135deg, rgba(170, 198, 233, 0.56) 0%, rgba(142, 185, 240, 0.44) 52%, rgba(117, 149, 218, 0.30) 100%) !important;
+}
+
+/* 增强页脚文字在清晰点阵之上的可读性 */
+footer,
+body > p {
+  text-shadow: 0 1px 6px rgba(240, 248, 255, 0.9) !important;
+}
+
+html[data-theme="dark"] footer,
+html[data-theme="dark"] body > p {
+  text-shadow: 0 1px 8px rgba(46, 47, 46, 0.95) !important;
 }
 
 @keyframes kawaii-dots-breathe {
-  0%, 100% { opacity: 0.72; }
-  50% { opacity: 0.98; }
+  0%, 100% { opacity: 0.80; }
+  50% { opacity: 1; }
 }
 
 @media (max-width: 768px) {
   .kawaii-m3-dots {
-    height: 240px !important;
-    -webkit-mask-image: radial-gradient(ellipse 58% 42% at 50% 62%, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.88) 32%, rgba(0, 0, 0, 0.30) 64%, transparent 100%) !important;
-    mask-image: radial-gradient(ellipse 58% 42% at 50% 62%, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.88) 32%, rgba(0, 0, 0, 0.30) 64%, transparent 100%) !important;
+    height: 380px !important;
+    -webkit-mask-image: radial-gradient(ellipse 52% 46% at 50% 55%, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.95) 54%, rgba(0, 0, 0, 0.45) 78%, transparent 100%) !important;
+    mask-image: radial-gradient(ellipse 52% 46% at 50% 55%, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.95) 54%, rgba(0, 0, 0, 0.45) 78%, transparent 100%) !important;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kawaii-m3-dots::before {
+  .kawaii-m3-dots::before,
+  .kawaii-m3-dots::after {
     animation: none !important;
-    opacity: 0.85 !important;
+    opacity: 0.92 !important;
   }
 }
