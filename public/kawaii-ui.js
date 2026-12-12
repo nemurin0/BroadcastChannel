@@ -692,3 +692,127 @@
   } else {
     initM3FooterDots();
   }
+async function initFullPagination() {
+    if (new URLSearchParams(window.location.search).get('q')) return;
+    const pagerHost = document.querySelector('main nav, .pagination');
+    if (!pagerHost) return;
+
+    try {
+      const res = await fetch('/page-index.json', { cache: 'no-cache' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const cursors = data.cursors || [];
+      const totalPages = cursors.length;
+      if (totalPages <= 1) return;
+
+      const sampleLink = pagerHost.querySelector('a[href*="before"]');
+      const usePathMode = sampleLink && /\/before\/\d+/.test(sampleLink.getAttribute('href') || '');
+      const pageUrl = p => {
+        if (p <= 1) return '/';
+        const id = cursors[p - 1];
+        return usePathMode ? `/before/${id}` : `/?before=${id}`;
+      };
+
+      const urlBefore = Number(
+        new URLSearchParams(window.location.search).get('before') ||
+        (window.location.pathname.match(/\/before\/(\d+)/) || [])[1] ||
+        0
+      );
+
+      let currentPage = 1;
+      if (urlBefore > 0) {
+        let bestDiff = Infinity;
+        cursors.forEach((cid, idx) => {
+          if (idx === 0) return;
+          const diff = Math.abs(cid - urlBefore);
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            currentPage = idx + 1;
+          }
+        });
+      }
+
+      const pages = new Set([1, totalPages, currentPage - 1, currentPage, currentPage + 1]);
+      const sorted = Array.from(pages).filter(p => p >= 1 && p <= totalPages).sort((a, b) => a - b);
+
+      const bar = document.createElement('div');
+      bar.className = 'kawaii-pager-wrap';
+
+      const row1 = document.createElement('div');
+      row1.className = 'kawaii-pager-row';
+
+      const makeLink = (label, p, disabled, active = false, isText = false) => {
+        const el = document.createElement(disabled ? 'span' : 'a');
+        el.className = 'kawaii-pg-btn' + (active ? ' is-active' : '') + (disabled ? ' is-disabled' : '') + (isText ? ' is-pill' : '');
+        el.textContent = label;
+        if (!disabled) el.href = pageUrl(p);
+        return el;
+      };
+
+      row1.appendChild(makeLink('«', 1, currentPage <= 1));
+      row1.appendChild(makeLink('‹', currentPage - 1, currentPage <= 1));
+
+      let prevNum = 0;
+      for (const p of sorted) {
+        if (prevNum && p - prevNum > 1) {
+          const dots = document.createElement('span');
+          dots.className = 'kawaii-pg-dots';
+          dots.textContent = '…';
+          row1.appendChild(dots);
+        }
+        row1.appendChild(makeLink(String(p), p, false, p === currentPage, p >= 100));
+        prevNum = p;
+      }
+
+      row1.appendChild(makeLink('›', currentPage + 1, currentPage >= totalPages));
+      row1.appendChild(makeLink('»', totalPages, currentPage >= totalPages));
+
+      const row2 = document.createElement('div');
+      row2.className = 'kawaii-pager-jump';
+
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.min = '1';
+      input.max = String(totalPages);
+      input.placeholder = `${currentPage}/${totalPages}`;
+      input.className = 'kawaii-pg-input';
+
+      const goBtn = document.createElement('button');
+      goBtn.type = 'button';
+      goBtn.textContent = '跳转';
+      goBtn.className = 'kawaii-pg-go';
+      const doJump = () => {
+        const target = Math.min(totalPages, Math.max(1, parseInt(input.value, 10) || 1));
+        window.location.href = pageUrl(target);
+      };
+      goBtn.addEventListener('click', doJump);
+      input.addEventListener('keydown', e => { if (e.key === 'Enter') doJump(); });
+
+      const select = document.createElement('select');
+      select.className = 'kawaii-pg-select';
+      const defaultOpt = document.createElement('option');
+      defaultOpt.value = '';
+      defaultOpt.textContent = '按年月归档跳转 ▾';
+      select.appendChild(defaultOpt);
+
+      Object.entries(data.months || {}).forEach(([ym, pg]) => {
+        const opt = document.createElement('option');
+        opt.value = String(pg);
+        opt.textContent = `${ym} (第 ${pg} 页)`;
+        select.appendChild(opt);
+      });
+      select.addEventListener('change', () => {
+        if (select.value) window.location.href = pageUrl(Number(select.value));
+      });
+
+      row2.append(input, goBtn, select);
+      bar.append(row1, row2);
+      pagerHost.replaceWith(bar);
+    } catch (_) {}
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initFullPagination);
+  } else {
+    initFullPagination();
+  }
