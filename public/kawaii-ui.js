@@ -732,8 +732,19 @@ async function initFullPagination() {
         });
       }
 
-      const pages = new Set([1, totalPages, currentPage - 1, currentPage, currentPage + 1]);
-      const sorted = Array.from(pages).filter(p => p >= 1 && p <= totalPages).sort((a, b) => a - b);
+      // 桌面端展示连续 10 页滑动窗口（如 1~10 ... 2423），手机端展示 5 页避免换行过密
+      const isMobile = window.innerWidth <= 768;
+      const windowSize = isMobile ? 5 : 10;
+      let start = Math.max(1, currentPage - Math.floor((windowSize - 1) / 2));
+      let end = start + windowSize - 1;
+      if (end > totalPages) {
+        end = totalPages;
+        start = Math.max(1, end - windowSize + 1);
+      }
+
+      const pages = new Set([1, totalPages]);
+      for (let p = start; p <= end; p += 1) pages.add(p);
+      const sorted = Array.from(pages).sort((a, b) => a - b);
 
       const bar = document.createElement('div');
       bar.className = 'kawaii-pager-wrap';
@@ -770,12 +781,42 @@ async function initFullPagination() {
       const row2 = document.createElement('div');
       row2.className = 'kawaii-pager-jump';
 
+      // 自定义浅色/深色适配的数字输入胶囊（替代系统黑色增减按钮）
+      const numBox = document.createElement('div');
+      numBox.className = 'kawaii-pg-numbox';
+
       const input = document.createElement('input');
       input.type = 'number';
       input.min = '1';
       input.max = String(totalPages);
       input.placeholder = `${currentPage}/${totalPages}`;
       input.className = 'kawaii-pg-input';
+
+      const stepWrap = document.createElement('div');
+      stepWrap.className = 'kawaii-pg-steps';
+
+      const stepUp = document.createElement('button');
+      stepUp.type = 'button';
+      stepUp.className = 'kawaii-pg-step';
+      stepUp.setAttribute('aria-label', '页码加 1');
+      stepUp.innerHTML = '<svg width="9" height="9" viewBox="0 0 10 10" fill="currentColor"><path d="M5 2.5L9 7.5H1z"/></svg>';
+
+      const stepDown = document.createElement('button');
+      stepDown.type = 'button';
+      stepDown.className = 'kawaii-pg-step';
+      stepDown.setAttribute('aria-label', '页码减 1');
+      stepDown.innerHTML = '<svg width="9" height="9" viewBox="0 0 10 10" fill="currentColor"><path d="M5 7.5L1 2.5h8z"/></svg>';
+
+      const stepBy = delta => {
+        const cur = parseInt(input.value, 10);
+        const base = Number.isNaN(cur) ? currentPage : cur;
+        input.value = String(Math.min(totalPages, Math.max(1, base + delta)));
+      };
+      stepUp.addEventListener('click', () => stepBy(1));
+      stepDown.addEventListener('click', () => stepBy(-1));
+
+      stepWrap.append(stepUp, stepDown);
+      numBox.append(input, stepWrap);
 
       const goBtn = document.createElement('button');
       goBtn.type = 'button';
@@ -788,11 +829,12 @@ async function initFullPagination() {
       goBtn.addEventListener('click', doJump);
       input.addEventListener('keydown', e => { if (e.key === 'Enter') doJump(); });
 
+      // 去掉文字里多余的 ▾，统一由 CSS 绘制右侧单个下拉箭头
       const select = document.createElement('select');
       select.className = 'kawaii-pg-select';
       const defaultOpt = document.createElement('option');
       defaultOpt.value = '';
-      defaultOpt.textContent = '按年月归档跳转 ▾';
+      defaultOpt.textContent = '按年月归档跳转';
       select.appendChild(defaultOpt);
 
       Object.entries(data.months || {}).forEach(([ym, pg]) => {
@@ -805,7 +847,7 @@ async function initFullPagination() {
         if (select.value) window.location.href = pageUrl(Number(select.value));
       });
 
-      row2.append(input, goBtn, select);
+      row2.append(numBox, goBtn, select);
       bar.append(row1, row2);
       pagerHost.replaceWith(bar);
     } catch (_) {}
