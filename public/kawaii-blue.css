@@ -1953,31 +1953,35 @@ html:not([data-theme="dark"]) body > p a:hover,
 html:not([data-theme="dark"]) footer ~ p a:hover {
   color: #1E88E5 !important;
 }
-/* === 浅色模式：覆盖系统深色穿透的 --heading-color，并将普通加粗字体改为深灰 === */
+/* === 浅色模式：普通加粗字体改为冷调浅灰（微调颜色只需改下方第一行色值） === */
+html:not([data-theme="dark"]) {
+  --kawaii-light-bold: #7C8E96;
+}
+
 html:not([data-theme="dark"]) main {
-  --heading-color: #4A5568 !important;
+  --heading-color: var(--kawaii-light-bold) !important;
 }
 
 html:not([data-theme="dark"]) main b:not(a b),
 html:not([data-theme="dark"]) main strong:not(a strong),
 html:not([data-theme="dark"]) .post-content b:not(a b),
 html:not([data-theme="dark"]) .post-content strong:not(a strong) {
-  color: #4A5568 !important;
+  color: var(--kawaii-light-bold) !important;
 }
 
 html:not([data-theme="dark"]) main b:not(a b) :not(a):not(a *),
 html:not([data-theme="dark"]) main strong:not(a strong) :not(a):not(a *),
 html:not([data-theme="dark"]) .post-content b:not(a b) :not(a):not(a *),
 html:not([data-theme="dark"]) .post-content strong:not(a strong) :not(a):not(a *) {
-  color: #4A5568 !important;
+  color: var(--kawaii-light-bold) !important;
 }
 
 html:not([data-theme="dark"]) main u:has(> b):not(:has(a)),
 html:not([data-theme="dark"]) main u:has(> strong):not(:has(a)) {
-  color: #4A5568 !important;
+  color: var(--kawaii-light-bold) !important;
 }
 
 html:not([data-theme="dark"]) .tgme_widget_message_document_title:not(a),
 html:not([data-theme="dark"]) .tgme_widget_message_document_title:not(a) * {
-  color: #4A5568 !important;
+  color: var(--kawaii-light-bold) !important;
 }
