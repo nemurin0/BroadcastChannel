@@ -1746,3 +1746,156 @@ html[data-theme="dark"] body > p {
   padding: 0 12px !important;
   cursor: pointer !important;
 }
+/* === 浅色模式锁定系统浅色控件，避免受 macOS 深色系统影响 === */
+html:not([data-theme="dark"]) {
+  color-scheme: light !important;
+}
+
+/* === 1. 页码输入框：隐藏原生黑色增减键，替换为柔和主题色微调键 === */
+.kawaii-pg-numbox {
+  display: inline-flex !important;
+  align-items: center !important;
+  height: 34px !important;
+  padding: 0 5px 0 10px !important;
+  border-radius: 999px !important;
+  border: 2px solid #FFFFFF !important;
+  background: #FFFFFFE6 !important;
+  box-shadow: 0 2px 8px #90CAF933 !important;
+  gap: 2px !important;
+}
+
+.kawaii-pg-numbox .kawaii-pg-input {
+  width: 62px !important;
+  height: 100% !important;
+  padding: 0 4px !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #3A6EA5 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  text-align: center !important;
+  -moz-appearance: textfield !important;
+  appearance: textfield !important;
+}
+
+.kawaii-pg-input::-webkit-outer-spin-button,
+.kawaii-pg-input::-webkit-inner-spin-button {
+  -webkit-appearance: none !important;
+  margin: 0 !important;
+}
+
+.kawaii-pg-steps {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 2px !important;
+}
+
+.kawaii-pg-step {
+  width: 18px !important;
+  height: 12px !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 4px !important;
+  background: #E3F2FD !important;
+  color: #42A5F5 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: background-color 0.18s ease, color 0.18s ease !important;
+}
+
+.kawaii-pg-step:hover {
+  background: #64B5F6 !important;
+  color: #FFFFFF !important;
+}
+
+/* === 2. 年月归档选择框：统一保留右侧单个清晰箭头 === */
+.kawaii-pg-select {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  padding: 0 32px 0 14px !important;
+  background-color: #FFFFFFE6 !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' fill='none' stroke='%233A6EA5' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 12px center !important;
+  background-size: 12px 12px !important;
+}
+
+/* 深色模式：页码输入框、微调键与年月选择框同步适配 */
+html[data-theme="dark"] .kawaii-pg-numbox {
+  background: #273752 !important;
+  border: 1.5px solid #4A648F !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.32) !important;
+}
+
+html[data-theme="dark"] .kawaii-pg-numbox .kawaii-pg-input {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #AAC6E9 !important;
+}
+
+html[data-theme="dark"] .kawaii-pg-step {
+  background: #364B6E !important;
+  color: #AAC6E9 !important;
+}
+
+html[data-theme="dark"] .kawaii-pg-step:hover {
+  background: #AAC6E9 !important;
+  color: #273752 !important;
+}
+
+html[data-theme="dark"] .kawaii-pg-select {
+  background-color: #273752 !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' fill='none' stroke='%23AAC6E9' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 12px center !important;
+  background-size: 12px 12px !important;
+}
+
+/* === 3. 底部三段文字描边（外描边不挤压字形，浅色纯白描边 / 深色深炭灰描边） === */
+footer,
+footer a,
+footer p,
+footer span,
+body > p,
+body > p a,
+footer ~ p,
+footer ~ p a {
+  color: #2F669E !important;
+  font-weight: 600 !important;
+  paint-order: stroke fill !important;
+  -webkit-text-stroke: 3.4px rgba(255, 255, 255, 0.96) !important;
+  text-shadow: 0 1px 4px rgba(255, 255, 255, 0.92) !important;
+}
+
+footer a:hover,
+body > p a:hover,
+footer ~ p a:hover {
+  color: #1B4F8A !important;
+}
+
+html[data-theme="dark"] footer,
+html[data-theme="dark"] footer *,
+html[data-theme="dark"] footer a,
+html[data-theme="dark"] footer a:visited,
+html[data-theme="dark"] body > p,
+html[data-theme="dark"] body > p a,
+html[data-theme="dark"] body > p a:visited,
+html[data-theme="dark"] footer ~ p,
+html[data-theme="dark"] footer ~ p a {
+  color: #C7DCFA !important;
+  font-weight: 600 !important;
+  paint-order: stroke fill !important;
+  -webkit-text-stroke: 3.4px rgba(34, 37, 40, 0.96) !important;
+  text-shadow: 0 1px 6px rgba(20, 22, 24, 0.95) !important;
+}
+
+html[data-theme="dark"] footer a:hover,
+html[data-theme="dark"] body > p a:hover,
+html[data-theme="dark"] footer ~ p a:hover {
+  color: #FFFFFF !important;
+}
