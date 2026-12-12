@@ -1911,3 +1911,45 @@ html[data-theme="dark"] .kawaii-pg-step:hover svg path {
   color: #273752 !important;
   fill: #273752 !important;
 }
+/* === 浅色模式：页码条、跳转控件与页脚三行文字统一改为宝宝蓝（#42A5F5） === */
+html:not([data-theme="dark"]) .kawaii-pg-btn,
+html:not([data-theme="dark"]) .kawaii-pg-dots,
+html:not([data-theme="dark"]) .kawaii-pg-numbox .kawaii-pg-input,
+html:not([data-theme="dark"]) .kawaii-pg-go,
+html:not([data-theme="dark"]) .kawaii-pg-select {
+  color: #42A5F5 !important;
+}
+
+html:not([data-theme="dark"]) .kawaii-pg-numbox .kawaii-pg-input::placeholder {
+  color: #82C4F8 !important;
+}
+
+/* 保持当前页与鼠标悬停态为白字配宝宝蓝底 */
+html:not([data-theme="dark"]) .kawaii-pg-btn:not(.is-disabled):hover,
+html:not([data-theme="dark"]) .kawaii-pg-btn.is-active,
+html:not([data-theme="dark"]) .kawaii-pg-go:hover {
+  color: #FFFFFF !important;
+}
+
+/* 年月选择框右侧下拉箭头同步改为宝宝蓝 */
+html:not([data-theme="dark"]) .kawaii-pg-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' fill='none' stroke='%2342A5F5' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+}
+
+/* 底部三行页脚文字改为宝宝蓝并保留纯白外描边 */
+html:not([data-theme="dark"]) footer,
+html:not([data-theme="dark"]) footer a,
+html:not([data-theme="dark"]) footer p,
+html:not([data-theme="dark"]) footer span,
+html:not([data-theme="dark"]) body > p,
+html:not([data-theme="dark"]) body > p a,
+html:not([data-theme="dark"]) footer ~ p,
+html:not([data-theme="dark"]) footer ~ p a {
+  color: #42A5F5 !important;
+}
+
+html:not([data-theme="dark"]) footer a:hover,
+html:not([data-theme="dark"]) body > p a:hover,
+html:not([data-theme="dark"]) footer ~ p a:hover {
+  color: #1E88E5 !important;
+}
