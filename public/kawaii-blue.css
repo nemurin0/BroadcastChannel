@@ -1985,15 +1985,15 @@ html:not([data-theme="dark"]) .tgme_widget_message_document_title:not(a),
 html:not([data-theme="dark"]) .tgme_widget_message_document_title:not(a) * {
   color: var(--kawaii-light-bold) !important;
 }
-/* === 页头「随机漫步 / 去年同月」快捷漫游按钮 === */
+/* === 页头「随机漫步 / 去年同月」快捷漫游按钮（紧贴左侧按钮并排） === */
 .kawaii-header-explore {
-  display: flex !important;
+  display: inline-flex !important;
   align-items: center !important;
-  justify-content: center !important;
-  flex-basis: 100% !important;
-  gap: 10px !important;
-  margin: 10px auto 2px !important;
+  gap: 6px !important;
+  margin: 0 0 0 8px !important;
   padding: 0 !important;
+  flex-shrink: 0 !important;
+  vertical-align: middle !important;
   position: relative !important;
   z-index: 3 !important;
 }
@@ -2002,18 +2002,19 @@ html:not([data-theme="dark"]) .tgme_widget_message_document_title:not(a) * {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 6px !important;
-  height: 30px !important;
-  padding: 0 13px !important;
+  gap: 5px !important;
+  height: 28px !important;
+  padding: 0 11px !important;
   border-radius: 999px !important;
   border: 1.5px solid #FFFFFF !important;
   background: rgba(255, 255, 255, 0.86) !important;
   backdrop-filter: blur(8px) !important;
   -webkit-backdrop-filter: blur(8px) !important;
   color: #42A5F5 !important;
-  font-size: 12.5px !important;
+  font-size: 12px !important;
   font-weight: 600 !important;
   line-height: 1 !important;
+  white-space: nowrap !important;
   text-decoration: none !important;
   cursor: pointer !important;
   box-shadow: 0 2px 8px rgba(144, 202, 249, 0.28) !important;
@@ -2024,15 +2025,15 @@ html:not([data-theme="dark"]) .tgme_widget_message_document_title:not(a) * {
 .kawaii-explore-btn .kawaii-explore-ico * {
   fill: none !important;
   stroke: #42A5F5 !important;
-  transition: stroke 0.22s ease, transform 0.35s ease !important;
+  transition: stroke 0.22s ease !important;
 }
 
 .kawaii-explore-btn:hover {
   background: #42A5F5 !important;
   border-color: #42A5F5 !important;
   color: #FFFFFF !important;
-  transform: translateY(-1.5px) scale(1.03) !important;
-  box-shadow: 0 4px 14px rgba(100, 181, 246, 0.44) !important;
+  transform: translateY(-1px) scale(1.03) !important;
+  box-shadow: 0 4px 12px rgba(100, 181, 246, 0.42) !important;
 }
 
 .kawaii-explore-btn:hover .kawaii-explore-ico,
@@ -2062,7 +2063,7 @@ html[data-theme="dark"] .kawaii-explore-btn:hover {
   background: #AAC6E9 !important;
   border-color: #AAC6E9 !important;
   color: #273752 !important;
-  box-shadow: 0 4px 16px rgba(170, 198, 233, 0.36) !important;
+  box-shadow: 0 4px 14px rgba(170, 198, 233, 0.36) !important;
 }
 
 html[data-theme="dark"] .kawaii-explore-btn:hover .kawaii-explore-ico,
@@ -2072,12 +2073,15 @@ html[data-theme="dark"] .kawaii-explore-btn:hover .kawaii-explore-ico * {
 
 @media (max-width: 768px) {
   .kawaii-header-explore {
-    gap: 8px !important;
-    margin-top: 8px !important;
+    margin-left: 6px !important;
+    gap: 5px !important;
+  }
+  .kawaii-explore-label {
+    display: none !important;
   }
   .kawaii-explore-btn {
+    width: 28px !important;
     height: 28px !important;
-    padding: 0 11px !important;
-    font-size: 12px !important;
+    padding: 0 !important;
   }
 }
