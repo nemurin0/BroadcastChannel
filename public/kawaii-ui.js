@@ -897,3 +897,144 @@ async function initFullPagination() {
   } else {
     initFullPagination();
   }
+// === 11. 页头「随机漫步 / 去年同月」历史漫游入口 ===
+  async function initHeaderExplore() {
+    const header = document.querySelector('header');
+    if (!header || document.querySelector('.kawaii-header-explore')) return;
+
+    try {
+      const res = await fetch('/page-index.json', { cache: 'no-cache' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const cursors = data.cursors || [];
+      const totalPages = cursors.length;
+      if (totalPages <= 1) return;
+
+      // 自动识别路径模式并缓存，确保在单帖页或搜索页点击也能生成正确链接
+      const detectedLink = document.querySelector('a[href*="/before/"], a[href*="before="]');
+      let usePathMode = /\/(?:before|after)\/\d+/i.test(window.location.pathname);
+      if (detectedLink) {
+        usePathMode = /\/before\/\d+/i.test(detectedLink.getAttribute('href') || '');
+        try { sessionStorage.setItem('kawaii_path_mode', usePathMode ? '1' : '0'); } catch (_) {}
+      } else {
+        try {
+          if (sessionStorage.getItem('kawaii_path_mode') === '1') usePathMode = true;
+        } catch (_) {}
+      }
+
+      const pageUrl = p => {
+        if (p <= 1) return '/';
+        const id = cursors[p - 1];
+        return usePathMode ? `/before/${id}` : `/?before=${id}`;
+      };
+
+      // 估算当前所在页，避免“随机漫步”抽中正在看的这一页
+      const urlBefore = Number(
+        new URLSearchParams(window.location.search).get('before') ||
+        (window.location.pathname.match(/\/before\/(\d+)/i) || [])[1] ||
+        0
+      );
+      let currentPage = 1;
+      if (urlBefore > 0) {
+        let bestDiff = Infinity;
+        cursors.forEach((cid, idx) => {
+          if (idx === 0) return;
+          const diff = Math.abs(cid - urlBefore);
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            currentPage = idx + 1;
+          }
+        });
+      }
+
+      // 匹配去年同月（若该月无动态，自动回退到更早年份同月或最接近一年前的月份）
+      const pickLastYearMonth = monthsObj => {
+        const entries = Object.entries(monthsObj || {}).filter(([ym]) => /^\d{4}-\d{2}$/.test(ym));
+        if (!entries.length) return null;
+
+        const now = new Date();
+        const curY = now.getFullYear();
+        const curM = now.getMonth() + 1;
+        const targetY = curY - 1;
+        const targetYm = `${targetY}-${String(curM).padStart(2, '0')}`;
+
+        if (monthsObj[targetYm]) {
+          return { ym: targetYm, page: Number(monthsObj[targetYm]), exact: true };
+        }
+
+        const targetTotal = targetY * 12 + curM;
+        const currentTotal = curY * 12 + curM;
+        const pastEntries = entries
+          .map(([ym, pg]) => {
+            const [y, m] = ym.split('-').map(Number);
+            return { ym, y, m, total: y * 12 + m, page: Number(pg) };
+          })
+          .filter(item => item.total < currentTotal);
+
+        if (!pastEntries.length) return null;
+
+        const sameMonthEarlier = pastEntries
+          .filter(item => item.m === curM)
+          .sort((a, b) => b.y - a.y)[0];
+        if (sameMonthEarlier) {
+          return { ym: sameMonthEarlier.ym, page: sameMonthEarlier.page, exact: false };
+        }
+
+        pastEntries.sort((a, b) => Math.abs(a.total - targetTotal) - Math.abs(b.total - targetTotal));
+        return { ym: pastEntries[0].ym, page: pastEntries[0].page, exact: false };
+      };
+
+      const bar = document.createElement('div');
+      bar.className = 'kawaii-header-explore';
+
+      // 1. 随机漫步按钮
+      const randomBtn = document.createElement('button');
+      randomBtn.type = 'button';
+      randomBtn.className = 'kawaii-explore-btn is-random';
+      randomBtn.title = `从全部 ${totalPages} 页中随机抽取一页`;
+      randomBtn.setAttribute('aria-label', '随机漫步');
+      randomBtn.innerHTML =
+        '<svg class="kawaii-explore-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/>' +
+        '</svg><span class="kawaii-explore-label">随机漫步</span>';
+
+      randomBtn.addEventListener('click', () => {
+        let target = Math.floor(Math.random() * totalPages) + 1;
+        if (totalPages > 1 && target === currentPage) {
+          target = target >= totalPages ? target - 1 : target + 1;
+        }
+        window.location.href = pageUrl(target);
+      });
+      bar.appendChild(randomBtn);
+
+      // 2. 去年同月按钮
+      const lastYear = pickLastYearMonth(data.months);
+      if (lastYear) {
+        const memoryLink = document.createElement('a');
+        memoryLink.className = 'kawaii-explore-btn is-memory';
+        memoryLink.href = pageUrl(lastYear.page);
+        memoryLink.title = lastYear.exact
+          ? `直达去年同月：${lastYear.ym}（第 ${lastYear.page} 页）`
+          : `去年同月无记录，跳转至 ${lastYear.ym}（第 ${lastYear.page} 页）`;
+        memoryLink.setAttribute('aria-label', '去年同月');
+        memoryLink.innerHTML =
+          '<svg class="kawaii-explore-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>' +
+          '</svg><span class="kawaii-explore-label">去年同月</span>';
+        bar.appendChild(memoryLink);
+      }
+
+      const searchForm = header.querySelector('form:has(input), form');
+      if (searchForm) {
+        searchForm.insertAdjacentElement('afterend', bar);
+      } else {
+        header.appendChild(bar);
+      }
+    } catch (_) {}
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initHeaderExplore);
+  } else {
+    initHeaderExplore();
+  }
