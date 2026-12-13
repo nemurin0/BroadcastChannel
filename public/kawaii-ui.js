@@ -698,7 +698,6 @@ async function initFullPagination() {
     const pagerHost = document.querySelector('main nav, .pagination');
     if (!pagerHost) return;
 
-    // 在替换原生翻页栏前，提取当前页实时生成的 before（下一页）与 after（上一页）游标链接
     const nativeLinks = Array.from(pagerHost.querySelectorAll('a[href]'));
     const nativeNextEl =
       nativeLinks.find(a => /(?:[?&]before=|\/before\/)\d+/i.test(a.getAttribute('href') || '')) ||
@@ -740,20 +739,39 @@ async function initFullPagination() {
       );
       const isHome = urlBefore === 0 && urlAfter === 0;
 
-      // 同时支持 before 与 after 链接推算当前页码高亮位置
+      // 获取已索引的最新动态 ID，用于识别同步空窗期内连发超过 20 条产生的未索引页
+      const latestIndexedId = Number(data?.state?.head?.[0]?.id || 0);
+      const page2Cursor = Number(cursors[1] || 0);
+
       let currentPage = 1;
+      let isUnindexed = false;
+
       if (urlBefore > 0) {
-        let bestDiff = Infinity;
-        cursors.forEach((cid, idx) => {
-          if (idx === 0) return;
-          const diff = Math.abs(cid - urlBefore);
-          if (diff < bestDiff) {
-            bestDiff = diff;
-            currentPage = idx + 1;
-          }
-        });
+        if (
+          (latestIndexedId > 0 && urlBefore > latestIndexedId) ||
+          (latestIndexedId === 0 && page2Cursor > 0 && urlBefore > page2Cursor)
+        ) {
+          isUnindexed = true;
+          currentPage = 1;
+        } else {
+          let bestDiff = Infinity;
+          cursors.forEach((cid, idx) => {
+            if (idx === 0) return;
+            const diff = Math.abs(cid - urlBefore);
+            if (diff < bestDiff) {
+              bestDiff = diff;
+              currentPage = idx + 1;
+            }
+          });
+        }
       } else if (urlAfter > 0) {
         if (!nativePrevHref) {
+          currentPage = 1;
+        } else if (
+          (latestIndexedId > 0 && urlAfter >= latestIndexedId) ||
+          (latestIndexedId === 0 && page2Cursor > 0 && urlAfter > page2Cursor)
+        ) {
+          isUnindexed = true;
           currentPage = 1;
         } else {
           let bestDiff = Infinity;
@@ -765,10 +783,13 @@ async function initFullPagination() {
               currentPage = idx;
             }
           });
+          // 若反推为第 1 页但页面仍有更近的上一页链接，说明处于未索引新帖区间
+          if (currentPage === 1 && nativePrevHref) {
+            isUnindexed = true;
+          }
         }
       }
 
-      // 桌面端展示连续 10 页滑动窗口，手机端展示 5 页
       const isMobile = window.innerWidth <= 768;
       const windowSize = isMobile ? 5 : 10;
       let start = Math.max(1, currentPage - Math.floor((windowSize - 1) / 2));
@@ -798,9 +819,8 @@ async function initFullPagination() {
         return el;
       };
 
-      // 上一页 / 下一页优先使用页面原生的实时游标，无原生链接时再回退到静态索引
-      const prevHref = isHome ? null : (nativePrevHref || (currentPage > 1 ? pageUrl(currentPage - 1) : null));
-      const nextHref = nativeNextHref || (currentPage < totalPages ? pageUrl(currentPage + 1) : null);
+      const prevHref = isHome ? null : (nativePrevHref || (isUnindexed ? '/' : (currentPage > 1 ? pageUrl(currentPage - 1) : null)));
+      const nextHref = nativeNextHref || (isUnindexed ? pageUrl(2) : (currentPage < totalPages ? pageUrl(currentPage + 1) : null));
 
       row1.appendChild(makeLink('«', pageUrl(1), isHome, false, false, '回到最新首页'));
       row1.appendChild(makeLink('‹', prevHref, !prevHref, false, false, nativePrevHref ? '上一页（实时游标）' : '上一页'));
@@ -813,12 +833,13 @@ async function initFullPagination() {
           dots.textContent = '…';
           row1.appendChild(dots);
         }
-        row1.appendChild(makeLink(String(p), pageUrl(p), false, p === currentPage, p >= 100));
+        // 未索引新帖区间取消数字按钮高亮
+        row1.appendChild(makeLink(String(p), pageUrl(p), false, !isUnindexed && p === currentPage, p >= 100));
         prevNum = p;
       }
 
       row1.appendChild(makeLink('›', nextHref, !nextHref, false, false, nativeNextHref ? '下一页（实时游标）' : '下一页'));
-      row1.appendChild(makeLink('»', pageUrl(totalPages), currentPage >= totalPages && !nativeNextHref, false, false, '跳到最旧末页'));
+      row1.appendChild(makeLink('»', pageUrl(totalPages), !isUnindexed && currentPage >= totalPages && !nativeNextHref, false, false, '跳到最旧末页'));
 
       const row2 = document.createElement('div');
       row2.className = 'kawaii-pager-jump';
@@ -830,7 +851,10 @@ async function initFullPagination() {
       input.type = 'number';
       input.min = '1';
       input.max = String(totalPages);
-      input.placeholder = `${currentPage}/${totalPages}`;
+      input.placeholder = isUnindexed ? '新动态' : `${currentPage}/${totalPages}`;
+      if (isUnindexed) {
+        input.title = '当前为尚未入库的新动态，可直接用左右箭头继续翻页，或输入页码跳转';
+      }
       input.className = 'kawaii-pg-input';
 
       const stepWrap = document.createElement('div');
@@ -850,7 +874,7 @@ async function initFullPagination() {
 
       const stepBy = delta => {
         const cur = parseInt(input.value, 10);
-        const base = Number.isNaN(cur) ? currentPage : cur;
+        const base = Number.isNaN(cur) ? (isUnindexed ? 1 : currentPage) : cur;
         input.value = String(Math.min(totalPages, Math.max(1, base + delta)));
       };
       stepUp.addEventListener('click', () => stepBy(1));
@@ -1077,4 +1101,86 @@ async function initFullPagination() {
     document.addEventListener('DOMContentLoaded', initHeaderExplore);
   } else {
     initHeaderExplore();
+  }
+// === 12. 超长单条动态自动折叠（超过 560px + 80px 缓冲自动收起，单帖页不折叠） ===
+  function initLongPostCollapse() {
+    if (/\/posts?\/\d+/i.test(window.location.pathname)) return;
+
+    const MAX_HEIGHT = 560;
+    const MIN_OVERFLOW = 80;
+
+    const getCards = () => {
+      const selectors = ['main article', 'main .item', 'main .post', 'main .post-card', 'main .tgme_widget_message_wrap'];
+      for (const sel of selectors) {
+        const found = Array.from(document.querySelectorAll(sel)).filter(
+          el => !el.closest('header, footer, nav, .kawaii-pager-wrap')
+        );
+        if (found.length) {
+          return found.filter(el => !found.some(other => other !== el && other.contains(el)));
+        }
+      }
+      return [];
+    };
+
+    const cards = getCards();
+    if (cards.length <= 1) return;
+
+    const applyCollapse = card => {
+      if (card.dataset.kawaiiCollapseReady === '1') return;
+      if (card.scrollHeight <= MAX_HEIGHT + MIN_OVERFLOW) return;
+
+      card.dataset.kawaiiCollapseReady = '1';
+      card.classList.add('kawaii-collapsible', 'is-collapsed');
+
+      const bar = document.createElement('div');
+      bar.className = 'kawaii-collapse-bar';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'kawaii-collapse-btn';
+      btn.setAttribute('aria-expanded', 'false');
+      btn.innerHTML =
+        '<span class="kawaii-collapse-text">展开全文</span>' +
+        '<svg class="kawaii-collapse-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+
+      btn.addEventListener('click', () => {
+        const expanding = card.classList.contains('is-collapsed');
+        card.classList.toggle('is-collapsed', !expanding);
+        card.classList.toggle('is-expanded', expanding);
+        btn.setAttribute('aria-expanded', expanding ? 'true' : 'false');
+        btn.querySelector('.kawaii-collapse-text').textContent = expanding ? '收起全文' : '展开全文';
+
+        if (!expanding) {
+          const rect = card.getBoundingClientRect();
+          if (rect.top < 24) {
+            window.scrollTo({
+              top: Math.max(0, window.scrollY + rect.top - 24),
+              behavior: 'smooth',
+            });
+          }
+        }
+      });
+
+      bar.appendChild(btn);
+      card.appendChild(bar);
+    };
+
+    const scanAll = () => cards.forEach(applyCollapse);
+    scanAll();
+
+    // 等待卡片内图片加载完成后再补测一次高度
+    cards.forEach(card => {
+      card.querySelectorAll('img').forEach(img => {
+        if (!img.complete) {
+          img.addEventListener('load', () => applyCollapse(card), { once: true });
+        }
+      });
+    });
+    window.addEventListener('load', scanAll, { once: true });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLongPostCollapse);
+  } else {
+    initLongPostCollapse();
   }
