@@ -1184,3 +1184,114 @@ async function initFullPagination() {
   } else {
     initLongPostCollapse();
   }
+// === 13. 桌面端键盘快捷键（← / → 翻页，/ 聚焦搜索框，Esc 退出输入） ===
+  function initKeyboardShortcuts() {
+    if (window.__kawaiiShortcutsBound) return;
+    window.__kawaiiShortcutsBound = true;
+
+    const isTypingTarget = el => {
+      if (!el) return false;
+      if (el.isContentEditable) return true;
+      const tag = el.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    };
+
+    const isOverlayOpen = () => Boolean(
+      document.querySelector(
+        '.pswp--open, .glightbox-open, .fancybox__container, .medium-zoom--opened, .viewer-in, dialog[open], [role="dialog"]:not([hidden]), .modal.is-open, .lightbox.is-open'
+      ) || document.body.classList.contains('fancybox-active')
+    );
+
+    const findSearchInput = () => {
+      const inputs = Array.from(
+        document.querySelectorAll(
+          'header form input[type="search"], header form input[name="q"], header form input:not([type="hidden"]):not([type="submit"]):not([type="button"])'
+        )
+      );
+      const visible = inputs.find(el => {
+        if (el.disabled || el.closest('details:not([open])')) return false;
+        const st = window.getComputedStyle(el);
+        const rect = el.getBoundingClientRect();
+        return st.display !== 'none' && st.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+      });
+      if (visible) return visible;
+
+      // 窄屏兜底：若存在可见的折叠搜索 <details>，自动展开并聚焦
+      const detailsInput = inputs.find(el => {
+        const d = el.closest('details');
+        if (!d) return false;
+        const st = window.getComputedStyle(d);
+        return st.display !== 'none' && st.visibility !== 'hidden';
+      });
+      if (detailsInput) {
+        detailsInput.closest('details').setAttribute('open', '');
+        return detailsInput;
+      }
+      return null;
+    };
+
+    const findPageLink = dir => {
+      const symbol = dir === 'prev' ? '‹' : '›';
+      const customBtn = Array.from(document.querySelectorAll('.kawaii-pager-wrap a.kawaii-pg-btn'))
+        .find(a => (a.textContent || '').trim() === symbol && a.getAttribute('href'));
+      if (customBtn) return customBtn.href;
+
+      const nativeLinks = Array.from(document.querySelectorAll('main nav a[href], .pagination a[href]'));
+      const pattern = dir === 'prev' ? /(?:[?&]after=|\/after\/)\d+/i : /(?:[?&]before=|\/before\/)\d+/i;
+      const relVal = dir === 'prev' ? 'prev' : 'next';
+      const nativeEl =
+        nativeLinks.find(a => pattern.test(a.getAttribute('href') || '')) ||
+        nativeLinks.find(a => a.getAttribute('rel') === relVal || new RegExp(`\\b${relVal}\\b`, 'i').test(a.className));
+      return nativeEl ? nativeEl.href : null;
+    };
+
+    document.addEventListener('keydown', e => {
+      if (e.isComposing) return;
+      const active = document.activeElement;
+
+      // Esc：退出搜索框或页码输入框
+      if (e.key === 'Escape') {
+        if (active && (active.closest('header form') || active.classList.contains('kawaii-pg-input'))) {
+          e.preventDefault();
+          active.blur();
+          const details = active.closest('details[open]');
+          if (details) details.removeAttribute('open');
+        }
+        return;
+      }
+
+      // 组合键（如 Cmd/Alt + ← 返回上一页）或正在输入时不拦截
+      if (e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(active)) return;
+
+      // / 键：聚焦搜索框并亮起流光外环（同时兼容中文输入法下的斜杠键）
+      if ((e.key === '/' || (e.code === 'Slash' && !e.shiftKey)) && !isOverlayOpen()) {
+        const input = findSearchInput();
+        if (!input) return;
+        e.preventDefault();
+        const rect = input.getBoundingClientRect();
+        if (rect.top < 0 || rect.bottom > window.innerHeight) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        input.focus({ preventScroll: true });
+        if (input.value) input.select();
+        return;
+      }
+
+      // ← / →：上下翻页
+      if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.shiftKey) {
+        if (e.repeat || isOverlayOpen()) return;
+        if (active && (active.tagName === 'AUDIO' || active.tagName === 'VIDEO')) return;
+        const href = findPageLink(e.key === 'ArrowLeft' ? 'prev' : 'next');
+        if (href) {
+          e.preventDefault();
+          window.location.href = href;
+        }
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initKeyboardShortcuts);
+  } else {
+    initKeyboardShortcuts();
+  }
