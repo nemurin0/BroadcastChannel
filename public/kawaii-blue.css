@@ -1985,3 +1985,99 @@ html:not([data-theme="dark"]) .tgme_widget_message_document_title:not(a),
 html:not([data-theme="dark"]) .tgme_widget_message_document_title:not(a) * {
   color: var(--kawaii-light-bold) !important;
 }
+/* === 页头「随机漫步 / 去年同月」快捷漫游按钮 === */
+.kawaii-header-explore {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-basis: 100% !important;
+  gap: 10px !important;
+  margin: 10px auto 2px !important;
+  padding: 0 !important;
+  position: relative !important;
+  z-index: 3 !important;
+}
+
+.kawaii-explore-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  height: 30px !important;
+  padding: 0 13px !important;
+  border-radius: 999px !important;
+  border: 1.5px solid #FFFFFF !important;
+  background: rgba(255, 255, 255, 0.86) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  color: #42A5F5 !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  box-shadow: 0 2px 8px rgba(144, 202, 249, 0.28) !important;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease !important;
+}
+
+.kawaii-explore-btn .kawaii-explore-ico,
+.kawaii-explore-btn .kawaii-explore-ico * {
+  fill: none !important;
+  stroke: #42A5F5 !important;
+  transition: stroke 0.22s ease, transform 0.35s ease !important;
+}
+
+.kawaii-explore-btn:hover {
+  background: #42A5F5 !important;
+  border-color: #42A5F5 !important;
+  color: #FFFFFF !important;
+  transform: translateY(-1.5px) scale(1.03) !important;
+  box-shadow: 0 4px 14px rgba(100, 181, 246, 0.44) !important;
+}
+
+.kawaii-explore-btn:hover .kawaii-explore-ico,
+.kawaii-explore-btn:hover .kawaii-explore-ico * {
+  stroke: #FFFFFF !important;
+}
+
+.kawaii-explore-btn:active {
+  transform: scale(0.96) !important;
+}
+
+/* 深色模式适配：深海蓝底 + 柔和冰蓝图标与文字 */
+html[data-theme="dark"] .kawaii-explore-btn {
+  background: rgba(39, 55, 82, 0.88) !important;
+  border: 1.5px solid #4A648F !important;
+  color: #AAC6E9 !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28) !important;
+}
+
+html[data-theme="dark"] .kawaii-explore-btn .kawaii-explore-ico,
+html[data-theme="dark"] .kawaii-explore-btn .kawaii-explore-ico * {
+  fill: none !important;
+  stroke: #AAC6E9 !important;
+}
+
+html[data-theme="dark"] .kawaii-explore-btn:hover {
+  background: #AAC6E9 !important;
+  border-color: #AAC6E9 !important;
+  color: #273752 !important;
+  box-shadow: 0 4px 16px rgba(170, 198, 233, 0.36) !important;
+}
+
+html[data-theme="dark"] .kawaii-explore-btn:hover .kawaii-explore-ico,
+html[data-theme="dark"] .kawaii-explore-btn:hover .kawaii-explore-ico * {
+  stroke: #273752 !important;
+}
+
+@media (max-width: 768px) {
+  .kawaii-header-explore {
+    gap: 8px !important;
+    margin-top: 8px !important;
+  }
+  .kawaii-explore-btn {
+    height: 28px !important;
+    padding: 0 11px !important;
+    font-size: 12px !important;
+  }
+}
