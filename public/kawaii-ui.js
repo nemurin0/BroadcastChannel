@@ -897,9 +897,9 @@ async function initFullPagination() {
   } else {
     initFullPagination();
   }
-// === 11. 页头「随机漫步 / 去年同月」历史漫游入口 ===
+// === 11. 页头「随机漫步 / 去年同月」入口（紧贴左侧按钮旁，跳过隐藏容器） ===
   async function initHeaderExplore() {
-    const header = document.querySelector('header');
+    const header = document.querySelector('header, #header');
     if (!header || document.querySelector('.kawaii-header-explore')) return;
 
     try {
@@ -910,7 +910,6 @@ async function initFullPagination() {
       const totalPages = cursors.length;
       if (totalPages <= 1) return;
 
-      // 自动识别路径模式并缓存，确保在单帖页或搜索页点击也能生成正确链接
       const detectedLink = document.querySelector('a[href*="/before/"], a[href*="before="]');
       let usePathMode = /\/(?:before|after)\/\d+/i.test(window.location.pathname);
       if (detectedLink) {
@@ -928,7 +927,6 @@ async function initFullPagination() {
         return usePathMode ? `/before/${id}` : `/?before=${id}`;
       };
 
-      // 估算当前所在页，避免“随机漫步”抽中正在看的这一页
       const urlBefore = Number(
         new URLSearchParams(window.location.search).get('before') ||
         (window.location.pathname.match(/\/before\/(\d+)/i) || [])[1] ||
@@ -947,7 +945,6 @@ async function initFullPagination() {
         });
       }
 
-      // 匹配去年同月（若该月无动态，自动回退到更早年份同月或最接近一年前的月份）
       const pickLastYearMonth = monthsObj => {
         const entries = Object.entries(monthsObj || {}).filter(([ym]) => /^\d{4}-\d{2}$/.test(ym));
         if (!entries.length) return null;
@@ -987,14 +984,13 @@ async function initFullPagination() {
       const bar = document.createElement('div');
       bar.className = 'kawaii-header-explore';
 
-      // 1. 随机漫步按钮
       const randomBtn = document.createElement('button');
       randomBtn.type = 'button';
       randomBtn.className = 'kawaii-explore-btn is-random';
       randomBtn.title = `从全部 ${totalPages} 页中随机抽取一页`;
       randomBtn.setAttribute('aria-label', '随机漫步');
       randomBtn.innerHTML =
-        '<svg class="kawaii-explore-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<svg class="kawaii-explore-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         '<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/>' +
         '</svg><span class="kawaii-explore-label">随机漫步</span>';
 
@@ -1007,7 +1003,6 @@ async function initFullPagination() {
       });
       bar.appendChild(randomBtn);
 
-      // 2. 去年同月按钮
       const lastYear = pickLastYearMonth(data.months);
       if (lastYear) {
         const memoryLink = document.createElement('a');
@@ -1018,15 +1013,49 @@ async function initFullPagination() {
           : `去年同月无记录，跳转至 ${lastYear.ym}（第 ${lastYear.page} 页）`;
         memoryLink.setAttribute('aria-label', '去年同月');
         memoryLink.innerHTML =
-          '<svg class="kawaii-explore-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<svg class="kawaii-explore-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
           '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>' +
           '</svg><span class="kawaii-explore-label">去年同月</span>';
         bar.appendChild(memoryLink);
       }
 
-      const searchForm = header.querySelector('form:has(input), form');
-      if (searchForm) {
-        searchForm.insertAdjacentElement('afterend', bar);
+      // 仅匹配可见且不在折叠 <details> / <form> 内的元素，定位到页头左侧按钮组
+      const isVisible = el => {
+        if (!el || el.closest('details:not([open])')) return false;
+        const st = window.getComputedStyle(el);
+        return st.display !== 'none' && st.visibility !== 'hidden';
+      };
+
+      const iconContainer = Array.from(
+        header.querySelectorAll('.header-icons, nav, [class*="social"], [class*="nav"]')
+      ).find(el => !el.closest('form') && isVisible(el));
+
+      if (iconContainer) {
+        if (iconContainer.tagName === 'UL') {
+          iconContainer.insertAdjacentElement('afterend', bar);
+        } else {
+          iconContainer.appendChild(bar);
+        }
+        return;
+      }
+
+      // 其次按页头左侧可见的按钮 / 链接（排除站点标题、搜索框和最右侧按钮）定位
+      const leftControls = Array.from(header.querySelectorAll('a, button')).filter(el => {
+        if (!isVisible(el) || el.closest('form, details, h1')) return false;
+        if (el.classList.contains('site-title')) return false;
+        const rect = el.getBoundingClientRect();
+        return rect.width > 0 && rect.left < window.innerWidth * 0.65;
+      });
+
+      if (leftControls.length) {
+        leftControls[leftControls.length - 1].insertAdjacentElement('afterend', bar);
+        return;
+      }
+
+      // 兜底：插在可见的桌面搜索框之前，避免落入隐藏的手机搜索框
+      const visibleForm = Array.from(header.querySelectorAll('form')).find(isVisible);
+      if (visibleForm) {
+        visibleForm.insertAdjacentElement('beforebegin', bar);
       } else {
         header.appendChild(bar);
       }
