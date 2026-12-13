@@ -693,9 +693,22 @@
     initM3FooterDots();
   }
 async function initFullPagination() {
-    if (new URLSearchParams(window.location.search).get('q')) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('q')) return;
     const pagerHost = document.querySelector('main nav, .pagination');
     if (!pagerHost) return;
+
+    // 在替换原生翻页栏前，提取当前页实时生成的 before（下一页）与 after（上一页）游标链接
+    const nativeLinks = Array.from(pagerHost.querySelectorAll('a[href]'));
+    const nativeNextEl =
+      nativeLinks.find(a => /(?:[?&]before=|\/before\/)\d+/i.test(a.getAttribute('href') || '')) ||
+      nativeLinks.find(a => a.getAttribute('rel') === 'next' || /\bnext\b/i.test(a.className));
+    const nativePrevEl =
+      nativeLinks.find(a => /(?:[?&]after=|\/after\/)\d+/i.test(a.getAttribute('href') || '')) ||
+      nativeLinks.find(a => a !== nativeNextEl && (a.getAttribute('rel') === 'prev' || /\bprev\b/i.test(a.className)));
+
+    const nativeNextHref = nativeNextEl ? nativeNextEl.getAttribute('href') : null;
+    const nativePrevHref = nativePrevEl ? nativePrevEl.getAttribute('href') : null;
 
     try {
       const res = await fetch('/page-index.json', { cache: 'no-cache' });
@@ -705,8 +718,10 @@ async function initFullPagination() {
       const totalPages = cursors.length;
       if (totalPages <= 1) return;
 
-      const sampleLink = pagerHost.querySelector('a[href*="before"]');
-      const usePathMode = sampleLink && /\/before\/\d+/.test(sampleLink.getAttribute('href') || '');
+      const usePathMode = Boolean(
+        (nativeNextHref && /\/before\/\d+/i.test(nativeNextHref)) ||
+        (nativePrevHref && /\/after\/\d+/i.test(nativePrevHref))
+      );
       const pageUrl = p => {
         if (p <= 1) return '/';
         const id = cursors[p - 1];
@@ -714,11 +729,18 @@ async function initFullPagination() {
       };
 
       const urlBefore = Number(
-        new URLSearchParams(window.location.search).get('before') ||
-        (window.location.pathname.match(/\/before\/(\d+)/) || [])[1] ||
+        params.get('before') ||
+        (window.location.pathname.match(/\/before\/(\d+)/i) || [])[1] ||
         0
       );
+      const urlAfter = Number(
+        params.get('after') ||
+        (window.location.pathname.match(/\/after\/(\d+)/i) || [])[1] ||
+        0
+      );
+      const isHome = urlBefore === 0 && urlAfter === 0;
 
+      // 同时支持 before 与 after 链接推算当前页码高亮位置
       let currentPage = 1;
       if (urlBefore > 0) {
         let bestDiff = Infinity;
@@ -730,9 +752,23 @@ async function initFullPagination() {
             currentPage = idx + 1;
           }
         });
+      } else if (urlAfter > 0) {
+        if (!nativePrevHref) {
+          currentPage = 1;
+        } else {
+          let bestDiff = Infinity;
+          cursors.forEach((cid, idx) => {
+            if (idx === 0) return;
+            const diff = Math.abs(cid - urlAfter);
+            if (diff < bestDiff) {
+              bestDiff = diff;
+              currentPage = idx;
+            }
+          });
+        }
       }
 
-      // 桌面端展示连续 10 页滑动窗口（如 1~10 ... 2423），手机端展示 5 页避免换行过密
+      // 桌面端展示连续 10 页滑动窗口，手机端展示 5 页
       const isMobile = window.innerWidth <= 768;
       const windowSize = isMobile ? 5 : 10;
       let start = Math.max(1, currentPage - Math.floor((windowSize - 1) / 2));
@@ -752,16 +788,22 @@ async function initFullPagination() {
       const row1 = document.createElement('div');
       row1.className = 'kawaii-pager-row';
 
-      const makeLink = (label, p, disabled, active = false, isText = false) => {
-        const el = document.createElement(disabled ? 'span' : 'a');
-        el.className = 'kawaii-pg-btn' + (active ? ' is-active' : '') + (disabled ? ' is-disabled' : '') + (isText ? ' is-pill' : '');
+      const makeLink = (label, href, disabled, active = false, isText = false, title = '') => {
+        const isOff = disabled || !href;
+        const el = document.createElement(isOff ? 'span' : 'a');
+        el.className = 'kawaii-pg-btn' + (active ? ' is-active' : '') + (isOff ? ' is-disabled' : '') + (isText ? ' is-pill' : '');
         el.textContent = label;
-        if (!disabled) el.href = pageUrl(p);
+        if (!isOff) el.href = href;
+        if (title) el.title = title;
         return el;
       };
 
-      row1.appendChild(makeLink('«', 1, currentPage <= 1));
-      row1.appendChild(makeLink('‹', currentPage - 1, currentPage <= 1));
+      // 上一页 / 下一页优先使用页面原生的实时游标，无原生链接时再回退到静态索引
+      const prevHref = isHome ? null : (nativePrevHref || (currentPage > 1 ? pageUrl(currentPage - 1) : null));
+      const nextHref = nativeNextHref || (currentPage < totalPages ? pageUrl(currentPage + 1) : null);
+
+      row1.appendChild(makeLink('«', pageUrl(1), isHome, false, false, '回到最新首页'));
+      row1.appendChild(makeLink('‹', prevHref, !prevHref, false, false, nativePrevHref ? '上一页（实时游标）' : '上一页'));
 
       let prevNum = 0;
       for (const p of sorted) {
@@ -771,17 +813,16 @@ async function initFullPagination() {
           dots.textContent = '…';
           row1.appendChild(dots);
         }
-        row1.appendChild(makeLink(String(p), p, false, p === currentPage, p >= 100));
+        row1.appendChild(makeLink(String(p), pageUrl(p), false, p === currentPage, p >= 100));
         prevNum = p;
       }
 
-      row1.appendChild(makeLink('›', currentPage + 1, currentPage >= totalPages));
-      row1.appendChild(makeLink('»', totalPages, currentPage >= totalPages));
+      row1.appendChild(makeLink('›', nextHref, !nextHref, false, false, nativeNextHref ? '下一页（实时游标）' : '下一页'));
+      row1.appendChild(makeLink('»', pageUrl(totalPages), currentPage >= totalPages && !nativeNextHref, false, false, '跳到最旧末页'));
 
       const row2 = document.createElement('div');
       row2.className = 'kawaii-pager-jump';
 
-      // 自定义浅色/深色适配的数字输入胶囊（替代系统黑色增减按钮）
       const numBox = document.createElement('div');
       numBox.className = 'kawaii-pg-numbox';
 
@@ -829,7 +870,6 @@ async function initFullPagination() {
       goBtn.addEventListener('click', doJump);
       input.addEventListener('keydown', e => { if (e.key === 'Enter') doJump(); });
 
-      // 去掉文字里多余的 ▾，统一由 CSS 绘制右侧单个下拉箭头
       const select = document.createElement('select');
       select.className = 'kawaii-pg-select';
       const defaultOpt = document.createElement('option');
@@ -852,7 +892,6 @@ async function initFullPagination() {
       pagerHost.replaceWith(bar);
     } catch (_) {}
   }
-
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initFullPagination);
   } else {
