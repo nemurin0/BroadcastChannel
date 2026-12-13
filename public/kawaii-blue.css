@@ -2127,3 +2127,146 @@ html[data-theme="dark"] header .kawaii-header-explore .kawaii-explore-btn:hover 
     font-size: 12px !important;
   }
 }
+/* === 超长单条动态自动折叠：柔和渐隐遮罩 + 展开/收起胶囊按钮 === */
+.kawaii-collapsible.is-collapsed {
+  max-height: 560px !important;
+  overflow: hidden !important;
+  position: relative !important;
+}
+
+.kawaii-collapsible.is-expanded {
+  max-height: none !important;
+  overflow: visible !important;
+  position: relative !important;
+}
+
+/* 折叠状态：贴合卡片底色的底部渐隐遮罩（浅色纯白 #FFFFFF） */
+.kawaii-collapsible.is-collapsed .kawaii-collapse-bar {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  height: 118px !important;
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: center !important;
+  padding-bottom: 14px !important;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.88) 54%,
+    #FFFFFF 86%
+  ) !important;
+  pointer-events: none !important;
+  z-index: 6 !important;
+}
+
+/* 展开状态：去掉遮罩，按钮退回卡片底部自然排布 */
+.kawaii-collapsible.is-expanded .kawaii-collapse-bar {
+  position: relative !important;
+  height: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 12px 0 2px !important;
+  background: transparent !important;
+  pointer-events: auto !important;
+  z-index: 6 !important;
+}
+
+/* 浅色模式按钮：浅宝宝蓝胶囊 */
+.kawaii-collapse-btn {
+  pointer-events: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  height: 30px !important;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  border: 1.5px solid #BBDEFB !important;
+  background: #E3F2FD !important;
+  color: #42A5F5 !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  box-shadow: 0 2px 8px rgba(144, 202, 249, 0.30) !important;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.kawaii-collapse-btn .kawaii-collapse-text {
+  color: #42A5F5 !important;
+  transition: color 0.2s ease !important;
+}
+
+.kawaii-collapse-btn .kawaii-collapse-ico,
+.kawaii-collapse-btn .kawaii-collapse-ico * {
+  fill: none !important;
+  stroke: #42A5F5 !important;
+  transition: transform 0.28s ease, stroke 0.2s ease !important;
+}
+
+.kawaii-collapsible.is-expanded .kawaii-collapse-ico {
+  transform: rotate(180deg) !important;
+}
+
+.kawaii-collapse-btn:hover {
+  background: #42A5F5 !important;
+  border-color: #42A5F5 !important;
+  color: #FFFFFF !important;
+  transform: translateY(-1px) scale(1.03) !important;
+  box-shadow: 0 4px 12px rgba(66, 165, 245, 0.38) !important;
+}
+
+.kawaii-collapse-btn:hover .kawaii-collapse-text {
+  color: #FFFFFF !important;
+}
+
+.kawaii-collapse-btn:hover .kawaii-collapse-ico,
+.kawaii-collapse-btn:hover .kawaii-collapse-ico * {
+  stroke: #FFFFFF !important;
+}
+
+/* 深色模式：渐隐遮罩贴合冰蓝卡片底色（#AAC6E9），按钮用深海蓝（#273752） */
+html[data-theme="dark"] .kawaii-collapsible.is-collapsed .kawaii-collapse-bar {
+  background: linear-gradient(
+    to bottom,
+    rgba(170, 198, 233, 0) 0%,
+    rgba(170, 198, 233, 0.90) 54%,
+    #AAC6E9 86%
+  ) !important;
+}
+
+html[data-theme="dark"] .kawaii-collapse-btn {
+  background: #273752 !important;
+  border: 1.5px solid #4A648F !important;
+  color: #AAC6E9 !important;
+  box-shadow: 0 2px 10px rgba(39, 55, 82, 0.28) !important;
+}
+
+html[data-theme="dark"] .kawaii-collapse-btn .kawaii-collapse-text {
+  color: #AAC6E9 !important;
+}
+
+html[data-theme="dark"] .kawaii-collapse-btn .kawaii-collapse-ico,
+html[data-theme="dark"] .kawaii-collapse-btn .kawaii-collapse-ico * {
+  fill: none !important;
+  stroke: #AAC6E9 !important;
+}
+
+html[data-theme="dark"] .kawaii-collapse-btn:hover {
+  background: #1B437A !important;
+  border-color: #273752 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px rgba(27, 67, 122, 0.36) !important;
+}
+
+html[data-theme="dark"] .kawaii-collapse-btn:hover .kawaii-collapse-text {
+  color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] .kawaii-collapse-btn:hover .kawaii-collapse-ico,
+html[data-theme="dark"] .kawaii-collapse-btn:hover .kawaii-collapse-ico * {
+  stroke: #FFFFFF !important;
+}
