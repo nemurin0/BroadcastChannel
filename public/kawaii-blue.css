@@ -1985,33 +1985,42 @@ html:not([data-theme="dark"]) .tgme_widget_message_document_title:not(a),
 html:not([data-theme="dark"]) .tgme_widget_message_document_title:not(a) * {
   color: var(--kawaii-light-bold) !important;
 }
-/* === 页头「随机漫步 / 去年同月」快捷漫游按钮（紧贴左侧按钮并排） === */
+/* === 页头「随机漫步 / 去年同月」快捷漫游按钮（紧贴导航栏刷新键，双胶囊统一外形） === */
 .kawaii-header-explore {
   display: inline-flex !important;
   align-items: center !important;
-  gap: 6px !important;
+  gap: 8px !important;
   margin: 0 0 0 8px !important;
   padding: 0 !important;
+  list-style: none !important;
   flex-shrink: 0 !important;
   vertical-align: middle !important;
   position: relative !important;
   z-index: 3 !important;
 }
 
-.kawaii-explore-btn {
+header .kawaii-header-explore .kawaii-explore-btn,
+header .kawaii-header-explore a.kawaii-explore-btn,
+header .kawaii-header-explore button.kawaii-explore-btn {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 5px !important;
-  height: 28px !important;
-  padding: 0 11px !important;
+  gap: 6px !important;
+  width: auto !important;
+  min-width: max-content !important;
+  max-width: none !important;
+  height: 36px !important;
+  padding: 0 14px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
   border-radius: 999px !important;
   border: 1.5px solid #FFFFFF !important;
-  background: rgba(255, 255, 255, 0.86) !important;
+  background: rgba(255, 255, 255, 0.88) !important;
   backdrop-filter: blur(8px) !important;
   -webkit-backdrop-filter: blur(8px) !important;
   color: #42A5F5 !important;
-  font-size: 12px !important;
+  font-size: 13px !important;
   font-weight: 600 !important;
   line-height: 1 !important;
   white-space: nowrap !important;
@@ -2021,14 +2030,30 @@ html:not([data-theme="dark"]) .tgme_widget_message_document_title:not(a) * {
   transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease !important;
 }
 
-.kawaii-explore-btn .kawaii-explore-ico,
-.kawaii-explore-btn .kawaii-explore-ico * {
+header .kawaii-header-explore .kawaii-explore-btn .kawaii-explore-label,
+header .kawaii-header-explore .kawaii-explore-btn span {
+  color: #42A5F5 !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  line-height: 1 !important;
+  transition: color 0.22s ease !important;
+}
+
+header .kawaii-header-explore .kawaii-explore-btn .kawaii-explore-ico {
+  width: 14px !important;
+  height: 14px !important;
+  flex-shrink: 0 !important;
+  display: inline-block !important;
+}
+
+header .kawaii-header-explore .kawaii-explore-btn .kawaii-explore-ico,
+header .kawaii-header-explore .kawaii-explore-btn .kawaii-explore-ico * {
   fill: none !important;
   stroke: #42A5F5 !important;
   transition: stroke 0.22s ease !important;
 }
 
-.kawaii-explore-btn:hover {
+header .kawaii-header-explore .kawaii-explore-btn:hover {
   background: #42A5F5 !important;
   border-color: #42A5F5 !important;
   color: #FFFFFF !important;
@@ -2036,52 +2061,69 @@ html:not([data-theme="dark"]) .tgme_widget_message_document_title:not(a) * {
   box-shadow: 0 4px 12px rgba(100, 181, 246, 0.42) !important;
 }
 
-.kawaii-explore-btn:hover .kawaii-explore-ico,
-.kawaii-explore-btn:hover .kawaii-explore-ico * {
+header .kawaii-header-explore .kawaii-explore-btn:hover .kawaii-explore-label,
+header .kawaii-header-explore .kawaii-explore-btn:hover span {
+  color: #FFFFFF !important;
+}
+
+header .kawaii-header-explore .kawaii-explore-btn:hover .kawaii-explore-ico,
+header .kawaii-header-explore .kawaii-explore-btn:hover .kawaii-explore-ico * {
   stroke: #FFFFFF !important;
 }
 
-.kawaii-explore-btn:active {
+header .kawaii-header-explore .kawaii-explore-btn:active {
   transform: scale(0.96) !important;
 }
 
-/* 深色模式适配：深海蓝底 + 柔和冰蓝图标与文字 */
-html[data-theme="dark"] .kawaii-explore-btn {
-  background: rgba(39, 55, 82, 0.88) !important;
+/* 深色模式：与 Home / Links / Tags / My Channel 统一为深海蓝底 + 冰蓝字（#AAC6E9） */
+html[data-theme="dark"] header .kawaii-header-explore .kawaii-explore-btn,
+html[data-theme="dark"] header .kawaii-header-explore a.kawaii-explore-btn,
+html[data-theme="dark"] header .kawaii-header-explore a.kawaii-explore-btn:visited,
+html[data-theme="dark"] header .kawaii-header-explore button.kawaii-explore-btn {
+  background: rgba(39, 55, 82, 0.90) !important;
   border: 1.5px solid #4A648F !important;
   color: #AAC6E9 !important;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28) !important;
 }
 
-html[data-theme="dark"] .kawaii-explore-btn .kawaii-explore-ico,
-html[data-theme="dark"] .kawaii-explore-btn .kawaii-explore-ico * {
+html[data-theme="dark"] header .kawaii-header-explore .kawaii-explore-btn .kawaii-explore-label,
+html[data-theme="dark"] header .kawaii-header-explore .kawaii-explore-btn span {
+  color: #AAC6E9 !important;
+}
+
+html[data-theme="dark"] header .kawaii-header-explore .kawaii-explore-btn .kawaii-explore-ico,
+html[data-theme="dark"] header .kawaii-header-explore .kawaii-explore-btn .kawaii-explore-ico * {
   fill: none !important;
   stroke: #AAC6E9 !important;
 }
 
-html[data-theme="dark"] .kawaii-explore-btn:hover {
+html[data-theme="dark"] header .kawaii-header-explore .kawaii-explore-btn:hover {
   background: #AAC6E9 !important;
   border-color: #AAC6E9 !important;
   color: #273752 !important;
   box-shadow: 0 4px 14px rgba(170, 198, 233, 0.36) !important;
 }
 
-html[data-theme="dark"] .kawaii-explore-btn:hover .kawaii-explore-ico,
-html[data-theme="dark"] .kawaii-explore-btn:hover .kawaii-explore-ico * {
+html[data-theme="dark"] header .kawaii-header-explore .kawaii-explore-btn:hover .kawaii-explore-label,
+html[data-theme="dark"] header .kawaii-header-explore .kawaii-explore-btn:hover span {
+  color: #273752 !important;
+}
+
+html[data-theme="dark"] header .kawaii-header-explore .kawaii-explore-btn:hover .kawaii-explore-ico,
+html[data-theme="dark"] header .kawaii-header-explore .kawaii-explore-btn:hover .kawaii-explore-ico * {
   stroke: #273752 !important;
 }
 
 @media (max-width: 768px) {
   .kawaii-header-explore {
-    margin-left: 6px !important;
-    gap: 5px !important;
+    margin-left: 4px !important;
+    gap: 6px !important;
   }
-  .kawaii-explore-label {
-    display: none !important;
-  }
-  .kawaii-explore-btn {
-    width: 28px !important;
-    height: 28px !important;
-    padding: 0 !important;
+  header .kawaii-header-explore .kawaii-explore-btn,
+  header .kawaii-header-explore a.kawaii-explore-btn,
+  header .kawaii-header-explore button.kawaii-explore-btn {
+    height: 32px !important;
+    padding: 0 11px !important;
+    font-size: 12px !important;
   }
 }
