@@ -12,6 +12,7 @@ PAGE_SIZE = 20
 HEAD_LIMIT = 200
 INDEX_PATH = Path("public/page-index.json")
 STATE_PATH = Path("data/page-index-state.json")
+WORKFLOW_PATH = Path(".github/workflows/update-page-index.yml")
 MAX_FETCH_PAGES = 30
 REQUEST_INTERVAL_SECONDS = 0.3
 
@@ -62,39 +63,76 @@ def fetch_page_posts(channel: str, before: int | None = None) -> list[dict]:
     raise RuntimeError(f"抓取频道页面失败: {last_err}")
 
 
+def state_head_id(state: dict | None) -> int:
+    if not isinstance(state, dict):
+        return -1
+    head = state.get("head")
+    if isinstance(head, list) and head and isinstance(head[0], dict) and "id" in head[0]:
+        return int(head[0]["id"])
+    return -1
+
+
+def can_persist_split_state() -> bool:
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return True
+    if not WORKFLOW_PATH.exists():
+        return True
+    workflow_text = WORKFLOW_PATH.read_text(encoding="utf-8", errors="ignore")
+    return "data/page-index-state.json" in workflow_text
+
+
 def load_index_and_state() -> tuple[dict, dict, bool]:
     data = json.loads(INDEX_PATH.read_text(encoding="utf-8")) if INDEX_PATH.exists() else {}
+    file_state = json.loads(STATE_PATH.read_text(encoding="utf-8")) if STATE_PATH.exists() else None
+    inline_state = data.get("state") if isinstance(data.get("state"), dict) else None
 
-    if STATE_PATH.exists():
-        state = json.loads(STATE_PATH.read_text(encoding="utf-8"))
-        return data, state, False
+    file_id = state_head_id(file_state)
+    inline_id = state_head_id(inline_state)
 
-    if isinstance(data.get("state"), dict):
-        return data, data["state"], True
+    if file_id < 0 and inline_id < 0:
+        print(
+            f"Error: 找不到 {STATE_PATH}，且 {INDEX_PATH} 中不包含有效 state，无法增量同步。",
+            file=sys.stderr,
+        )
+        sys.exit(1)
 
-    print(
-        f"Error: 找不到 {STATE_PATH}，且 {INDEX_PATH} 中不包含 state，无法增量同步。",
-        file=sys.stderr,
-    )
-    sys.exit(1)
+    if inline_id > file_id:
+        return data, inline_state, True
+
+    return data, file_state, bool(inline_state is not None)
 
 
-def write_outputs(public_index: dict, state_payload: dict) -> None:
-    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    STATE_PATH.write_text(
-        json.dumps(state_payload, ensure_ascii=False, separators=(",", ":")),
-        encoding="utf-8",
-    )
+def write_outputs(public_index: dict, state_payload: dict, split_mode: bool) -> None:
     INDEX_PATH.parent.mkdir(parents=True, exist_ok=True)
-    INDEX_PATH.write_text(
-        json.dumps(public_index, ensure_ascii=False, separators=(",", ":")),
-        encoding="utf-8",
-    )
+    if split_mode:
+        STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        STATE_PATH.write_text(
+            json.dumps(state_payload, ensure_ascii=False, separators=(",", ":")),
+            encoding="utf-8",
+        )
+        INDEX_PATH.write_text(
+            json.dumps(public_index, ensure_ascii=False, separators=(",", ":")),
+            encoding="utf-8",
+        )
+    else:
+        combined = {**public_index, "state": state_payload}
+        INDEX_PATH.write_text(
+            json.dumps(combined, ensure_ascii=False, separators=(",", ":")),
+            encoding="utf-8",
+        )
 
 
 def main() -> None:
     channel = get_channel()
-    data, state, migrated_from_public = load_index_and_state()
+    data, state, has_inline_state = load_index_and_state()
+    split_mode = can_persist_split_state()
+
+    if not split_mode:
+        print(
+            "Warning: .github/workflows/update-page-index.yml 尚未将 data/page-index-state.json 加入 git add，"
+            "本次暂回退为单文件写入以避免状态丢失。",
+            file=sys.stderr,
+        )
 
     head: list[dict] = list(state.get("head") or [])
     tail_cursors: list[int] = list(state.get("tail_cursors") or [])
@@ -134,7 +172,7 @@ def main() -> None:
     ]
 
     if not new_posts:
-        if migrated_from_public:
+        if split_mode and (has_inline_state or not STATE_PATH.exists()):
             cursors = list(data.get("cursors") or [])
             months = dict(data.get("months") or {})
             total_posts = int(data.get("total_posts", len(head)))
@@ -151,6 +189,7 @@ def main() -> None:
                     "tail_cursors": tail_cursors,
                     "tail_months": tail_months,
                 },
+                split_mode=True,
             )
             print(f"已完成索引状态拆分迁移（最新已索引 ID: {last_known_id}）。")
         else:
@@ -209,7 +248,7 @@ def main() -> None:
         "tail_months": tail_months,
     }
 
-    write_outputs(public_index, state_payload)
+    write_outputs(public_index, state_payload, split_mode=split_mode)
     print(f"增量同步完成：新增 {len(new_posts)} 条动态，当前共 {total_posts} 条 / {len(cursors)} 页。")
 
 
