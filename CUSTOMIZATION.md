@@ -6,9 +6,10 @@
 
 | 路径 | 职责说明 |
 | :--- | :--- |
-| `public/kawaii/kawaii-blue.css` | 浅色宝宝蓝 / 深色冰蓝双主题样式、瀑布流排版、外链预览弹窗、分页条、页头漫游按钮与长动态折叠样式 |
-| `public/kawaii/kawaii-ui.js` | 前端增强脚本（单 IIFE 封装）：深浅主题切换、搜索栏适配、X / Telegraph / Reddit 站内全文预览弹窗、转发原消息时间展示、全量页码条与年月归档跳转、页头「随机漫步 / 去年同月」、超长动态折叠、桌面端键盘快捷键（`/`、`←`、`→`、`Esc`） |
+| `public/kawaii/kawaii-blue.css` | 浅色宝宝蓝 / 深色冰蓝双主题样式（统一 `:root` / `html[data-theme="dark"]` CSS 变量色板）、瀑布流排版、外链预览弹窗、分页条、页头漫游按钮、长动态折叠与完整 `prefers-reduced-motion` 节能适配 |
+| `public/kawaii/kawaii-ui.js` | 前端增强脚本（单 IIFE 封装）：深浅主题切换、搜索栏适配、X / Telegraph / Reddit 站内全文预览弹窗（含超时/竞态中止与关窗停播）、转发原消息时间展示、全量页码条与年月归档跳转、页头「随机漫步 / 去年同月」、超长动态批量防回流折叠、桌面端键盘快捷键（`/`、`←`、`→`、`Esc`） |
 | `public/kawaii/images/*.webp` | 压缩后的 WebP 静态资源（`header-banner.webp`、`darkbanner.webp`、`deco.webp`、`deco2.webp`、`deco3.webp`） |
+| `public/_headers` | Cloudflare Workers Static Assets 静态资源分层缓存与安全头配置（`/_astro/*`、`/kawaii/*`、`/kawaii/images/*`、`/page-index.json`） |
 | `public/page-index.json` | 面向浏览器的精简分页与按月归档索引（仅包含 `total_posts`、`total_pages`、`latest_id`、`cursors`、`months`） |
 | `data/page-index-state.json` | 非公开增量同步状态（`head`、`tail_cursors`、`tail_months`），仅供 `sync_page_index.py` 使用 |
 | `scripts/sync_page_index.py` | 零第三方依赖的 Python 增量抓取与分页索引同步脚本（支持从旧单文件自动迁移拆分） |
@@ -25,8 +26,8 @@
 在 Cloudflare Workers 的环境变量中通过 `HEADER_INJECT` / `FOOTER_INJECT` 引入自定义样式与脚本：
 
 ```html
-<script src="/kawaii/kawaii-ui.js?v=3" defer></script>
-<link rel="stylesheet" href="/kawaii/kawaii-blue.css?v=5">
+<script src="/kawaii/kawaii-ui.js?v=4" defer></script>
+<link rel="stylesheet" href="/kawaii/kawaii-blue.css?v=6">
 ```
 
 > 每次修改 `kawaii-ui.js` 或 `kawaii-blue.css` 后，建议递增 `?v=` 参数刷新浏览器与边缘缓存。
@@ -57,5 +58,5 @@
 2. **确认 CI 全部通过**：`pnpm typecheck`、`pnpm test`、`pnpm eslint src` 与 `SERVER_ADAPTER=cloudflare_workers pnpm build` 均无报错。
 3. **线上冒烟验证**：
    * 首页头图（浅色/深色模式）、三个装饰动图与页码条/年月跳转正常；
-   * 外链预览弹窗打开并关闭后，`/` 搜索与 `←`/`→` 翻页快捷键仍正常工作；
+   * 外链预览弹窗打开并关闭后，视频停播且 `/` 搜索与 `←`/`→` 翻页快捷键仍正常工作；
    * 转发消息右上角原发送时间正常显示（`/api/fwd-time` 返回 200）。

@@ -3,10 +3,13 @@
   if (window.__kawaiiUiLoaded) return;
   window.__kawaiiUiLoaded = true;
 
+  const prefersReducedMotion = () =>
+    Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
   let pageIndexPromise = null;
   function getPageIndex() {
     if (!pageIndexPromise) {
-      pageIndexPromise = fetch('/page-index.json', { cache: 'no-cache' })
+      pageIndexPromise = fetch('/page-index.json')
         .then(res => (res.ok ? res.json() : null))
         .catch(() => null);
     }
@@ -164,9 +167,10 @@
 
     // 7. 初始化并插入深浅色模式切换按钮（放在右上角 RSS 左侧，未命中则兜底放刷新按钮旁）
     const root = document.documentElement;
-    const savedTheme = localStorage.getItem('kawaii-theme');
+    let savedTheme = null;
+    try { savedTheme = localStorage.getItem('kawaii-theme'); } catch (_) {}
     const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const initialTheme = savedTheme || (prefersDark ? 'dark' : 'light');
+    const initialTheme = savedTheme || root.getAttribute('data-theme') || (prefersDark ? 'dark' : 'light');
     root.setAttribute('data-theme', initialTheme);
 
     if (!document.getElementById('kawaii-theme-btn')) {
@@ -186,7 +190,7 @@
       themeBtn.addEventListener('click', () => {
         const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         root.setAttribute('data-theme', next);
-        localStorage.setItem('kawaii-theme', next);
+        try { localStorage.setItem('kawaii-theme', next); } catch (_) {}
         syncThemeBtn(next);
       });
 
@@ -210,8 +214,58 @@
 
   // === 8. 外链站内全文 Pop-up 预览（支持 X / Telegraph / Reddit） ===
   function initExternalPreview() {
+    const PREVIEW_TIMEOUT_MS = 8000;
     const cache = new Map();
     let modal = null;
+    let activeRequestId = 0;
+    let activeController = null;
+    let lastFocusedEl = null;
+
+    function stopMedia(container) {
+      if (!container) return;
+      container.querySelectorAll('video, audio').forEach(media => {
+        try {
+          media.pause();
+          media.removeAttribute('src');
+          media.load();
+        } catch (_) {}
+      });
+      container.querySelectorAll('iframe').forEach(frame => {
+        try { frame.src = 'about:blank'; } catch (_) {}
+      });
+    }
+
+    async function fetchJsonWithTimeout(url, outerSignal, timeoutMs = PREVIEW_TIMEOUT_MS) {
+      if (outerSignal && outerSignal.aborted) {
+        const err = new Error('aborted');
+        err.name = 'AbortError';
+        throw err;
+      }
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      let timedOut = false;
+      let timer = null;
+      const onOuterAbort = () => { if (ctrl) ctrl.abort(); };
+      if (ctrl) {
+        if (outerSignal) outerSignal.addEventListener('abort', onOuterAbort, { once: true });
+        timer = setTimeout(() => {
+          timedOut = true;
+          ctrl.abort();
+        }, timeoutMs);
+      }
+      try {
+        const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } catch (err) {
+        if (timedOut && !(outerSignal && outerSignal.aborted)) {
+          throw new Error('请求超时，请稍后重试或直接查看原网页');
+        }
+        throw err;
+      } finally {
+        if (timer) clearTimeout(timer);
+        if (outerSignal) outerSignal.removeEventListener('abort', onOuterAbort);
+      }
+    }
 
     const matchTarget = href => {
       if (!href) return null;
@@ -267,9 +321,20 @@
       document.body.append(overlay);
 
       const close = () => {
+        activeRequestId += 1;
+        if (activeController) {
+          activeController.abort();
+          activeController = null;
+        }
+        stopMedia(body);
+        body.replaceChildren();
         overlay.classList.remove('is-open');
         overlay.hidden = true;
         document.body.style.overflow = '';
+        if (lastFocusedEl && typeof lastFocusedEl.focus === 'function' && lastFocusedEl.isConnected) {
+          try { lastFocusedEl.focus({ preventScroll: true }); } catch (_) {}
+        }
+        lastFocusedEl = null;
       };
 
       closeBtn.addEventListener('click', close);
@@ -319,9 +384,11 @@
       return dom;
     }
 
-    async function fetchTelegraph(target) {
-      const res = await fetch(`https://api.telegra.ph/getPage/${encodeURIComponent(target.path)}?return_content=true`);
-      const json = await res.json();
+    async function fetchTelegraph(target, signal) {
+      const json = await fetchJsonWithTimeout(
+        `https://api.telegra.ph/getPage/${encodeURIComponent(target.path)}?return_content=true`,
+        signal
+      );
       if (!json.ok || !json.result) throw new Error('无法读取该 Telegraph 页面');
       const r = json.result;
       const wrap = el('div', 'kawaii-pop-article');
@@ -386,7 +453,7 @@
       return card;
     }
 
-    async function fetchX(target) {
+    async function fetchX(target, signal) {
       const normalizeFx = t => {
         const articleBlocks = t.article?.content?.blocks;
         const articleBody = Array.isArray(articleBlocks)
@@ -409,13 +476,19 @@
       };
 
       try {
-        const res = await fetch(`https://api.fxtwitter.com/${encodeURIComponent(target.user)}/status/${target.id}`);
-        const json = await res.json();
-        if (json.code === 200 && json.tweet) return renderTweetBlock(normalizeFx(json.tweet));
-      } catch (_) {}
+        const json = await fetchJsonWithTimeout(
+          `https://api.fxtwitter.com/${encodeURIComponent(target.user)}/status/${target.id}`,
+          signal
+        );
+        if (json && json.code === 200 && json.tweet) return renderTweetBlock(normalizeFx(json.tweet));
+      } catch (err) {
+        if (signal && signal.aborted) throw err;
+      }
 
-      const res2 = await fetch(`https://api.vxtwitter.com/${encodeURIComponent(target.user)}/status/${target.id}`);
-      const j2 = await res2.json();
+      const j2 = await fetchJsonWithTimeout(
+        `https://api.vxtwitter.com/${encodeURIComponent(target.user)}/status/${target.id}`,
+        signal
+      );
       if (!j2 || (!j2.text && !j2.media_extended)) throw new Error('推文可能已被删除、设为私密或受限');
       return renderTweetBlock({
         name: j2.user_name,
@@ -430,10 +503,12 @@
       });
     }
 
-    async function fetchReddit(target) {
+    async function fetchReddit(target, signal) {
       try {
-        const res = await fetch(`https://arctic-shift.photon-reddit.com/api/posts/ids?ids=${encodeURIComponent(target.id)}`);
-        const json = await res.json();
+        const json = await fetchJsonWithTimeout(
+          `https://arctic-shift.photon-reddit.com/api/posts/ids?ids=${encodeURIComponent(target.id)}`,
+          signal
+        );
         const post = Array.isArray(json.data) ? json.data[0] : null;
         if (post) {
           const wrap = el('div', 'kawaii-pop-article');
@@ -453,8 +528,10 @@
 
           if (target.commentId) {
             try {
-              const cRes = await fetch(`https://arctic-shift.photon-reddit.com/api/comments/ids?ids=${encodeURIComponent(target.commentId)}`);
-              const cJson = await cRes.json();
+              const cJson = await fetchJsonWithTimeout(
+                `https://arctic-shift.photon-reddit.com/api/comments/ids?ids=${encodeURIComponent(target.commentId)}`,
+                signal
+              );
               const c = Array.isArray(cJson.data) ? cJson.data[0] : null;
               if (c && c.body) {
                 const quote = el('div', 'kawaii-pop-quote');
@@ -462,11 +539,15 @@
                 quote.append(el('div', 'kawaii-pop-text', c.body));
                 wrap.append(quote);
               }
-            } catch (_) {}
+            } catch (err) {
+              if (signal && signal.aborted) throw err;
+            }
           }
           return wrap;
         }
-      } catch (_) {}
+      } catch (err) {
+        if (signal && signal.aborted) throw err;
+      }
 
       // 刚发布尚未进入归档库的新帖，降级为 Reddit 官方嵌入框
       const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
@@ -479,6 +560,18 @@
 
     async function openPreview(target) {
       const m = ensureModal();
+      const reqId = ++activeRequestId;
+      if (activeController) {
+        activeController.abort();
+        activeController = null;
+      }
+      stopMedia(m.body);
+
+      if (!m.overlay.classList.contains('is-open')) {
+        const active = document.activeElement;
+        lastFocusedEl = active && active !== document.body && typeof active.focus === 'function' ? active : null;
+      }
+
       const labels = { x: 'X / Twitter 全文预览', telegraph: 'Telegraph 全文预览', reddit: 'Reddit 全文预览' };
       m.badge.textContent = labels[target.type] || '站内预览';
       m.openLink.href = target.url;
@@ -491,16 +584,30 @@
         return;
       }
 
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      activeController = controller;
+      const signal = controller ? controller.signal : undefined;
+
       m.body.replaceChildren(el('div', 'kawaii-pop-loading', '正在拉取全文内容...'));
       try {
         let contentNode;
-        if (target.type === 'telegraph') contentNode = await fetchTelegraph(target);
-        else if (target.type === 'x') contentNode = await fetchX(target);
-        else contentNode = await fetchReddit(target);
+        if (target.type === 'telegraph') contentNode = await fetchTelegraph(target, signal);
+        else if (target.type === 'x') contentNode = await fetchX(target, signal);
+        else contentNode = await fetchReddit(target, signal);
 
-        cache.set(target.url, contentNode);
+        if (reqId !== activeRequestId || !m.overlay.classList.contains('is-open')) return;
+        if (activeController === controller) activeController = null;
+
+        if (contentNode.tagName !== 'IFRAME') {
+          cache.set(target.url, contentNode);
+        }
         m.body.replaceChildren(contentNode.cloneNode(true));
       } catch (err) {
+        if (reqId !== activeRequestId || (signal && signal.aborted) || !m.overlay.classList.contains('is-open')) {
+          return;
+        }
+        if (activeController === controller) activeController = null;
+
         const errBox = el('div', 'kawaii-pop-error');
         errBox.append(el('p', '', `预览加载失败：${err.message || '网络受限或原帖不可访问'}`));
         const retry = el('a', 'kawaii-pop-open', '直接前往原网页查看 ↗');
@@ -680,11 +787,6 @@
     const wrap = document.createElement('div');
     wrap.className = 'kawaii-m3-dots';
     wrap.setAttribute('aria-hidden', 'true');
-    for (let i = 1; i <= 7; i += 1) {
-      const dot = document.createElement('span');
-      dot.className = `kawaii-m3-dot d${i}`;
-      wrap.appendChild(dot);
-    }
     document.body.appendChild(wrap);
   }
 
@@ -1110,9 +1212,8 @@
     const cards = getCards();
     if (cards.length <= 1) return;
 
-    const applyCollapse = card => {
+    const attachCollapse = card => {
       if (card.dataset.kawaiiCollapseReady === '1') return;
-      if (card.scrollHeight <= MAX_HEIGHT + MIN_OVERFLOW) return;
 
       card.dataset.kawaiiCollapseReady = '1';
       card.classList.add('kawaii-collapsible', 'is-collapsed');
@@ -1140,7 +1241,7 @@
           if (rect.top < 24) {
             window.scrollTo({
               top: Math.max(0, window.scrollY + rect.top - 24),
-              behavior: 'smooth',
+              behavior: prefersReducedMotion() ? 'auto' : 'smooth',
             });
           }
         }
@@ -1150,14 +1251,45 @@
       card.appendChild(bar);
     };
 
-    const scanAll = () => cards.forEach(applyCollapse);
+    const scanCards = list => {
+      const toCollapse = [];
+      for (const card of list) {
+        if (card.dataset.kawaiiCollapseReady === '1') continue;
+        if (card.scrollHeight > MAX_HEIGHT + MIN_OVERFLOW) {
+          toCollapse.push(card);
+        }
+      }
+      for (const card of toCollapse) {
+        attachCollapse(card);
+      }
+    };
+
+    const scanAll = () => scanCards(cards);
     scanAll();
 
-    // 等待卡片内图片加载完成后再补测一次高度
+    // 等待卡片内图片加载完成后，按帧合并补测高度避免反复强制回流
+    const pendingCards = new Set();
+    let rafId = 0;
+    const scheduleCardScan = card => {
+      if (card.dataset.kawaiiCollapseReady === '1') return;
+      pendingCards.add(card);
+      if (!rafId) {
+        const flush = () => {
+          rafId = 0;
+          const batch = Array.from(pendingCards);
+          pendingCards.clear();
+          scanCards(batch);
+        };
+        rafId = typeof window.requestAnimationFrame === 'function'
+          ? window.requestAnimationFrame(flush)
+          : setTimeout(flush, 0);
+      }
+    };
+
     cards.forEach(card => {
       card.querySelectorAll('img').forEach(img => {
         if (!img.complete) {
-          img.addEventListener('load', () => applyCollapse(card), { once: true });
+          img.addEventListener('load', () => scheduleCardScan(card), { once: true });
         }
       });
     });
@@ -1250,7 +1382,7 @@
         e.preventDefault();
         const rect = input.getBoundingClientRect();
         if (rect.top < 0 || rect.bottom > window.innerHeight) {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
         }
         input.focus({ preventScroll: true });
         if (input.value) input.select();
