@@ -1,7 +1,7 @@
 import { defineCachedFunction } from 'ocache'
 import { getTelegramHost } from './env'
 
-const CHANNEL_RE = /^[a-z0-9_]{3,64}$/i
+const CHANNEL_RE = /^\w{3,64}$/
 const ID_RE = /^\d{1,12}$/
 
 const DEFAULT_HOSTS = ['telegram.me', 't.me', 'telegram.dog'] as const
