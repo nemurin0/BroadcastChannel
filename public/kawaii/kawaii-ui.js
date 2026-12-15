@@ -1,4 +1,18 @@
 (() => {
+  'use strict';
+  if (window.__kawaiiUiLoaded) return;
+  window.__kawaiiUiLoaded = true;
+
+  let pageIndexPromise = null;
+  function getPageIndex() {
+    if (!pageIndexPromise) {
+      pageIndexPromise = fetch('/page-index.json', { cache: 'no-cache' })
+        .then(res => (res.ok ? res.json() : null))
+        .catch(() => null);
+    }
+    return pageIndexPromise;
+  }
+
   const svg = (d, size = 17, sw = 2.7) =>
     `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 
@@ -194,13 +208,7 @@
     }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', enhanceUI);
-  } else {
-    enhanceUI();
-  }
-})();
-// === 8. 外链站内全文 Pop-up 预览（支持 X / Telegraph / Reddit） ===
+  // === 8. 外链站内全文 Pop-up 预览（支持 X / Telegraph / Reddit） ===
   function initExternalPreview() {
     const cache = new Map();
     let modal = null;
@@ -237,6 +245,7 @@
       const overlay = el('div', 'kawaii-pop-overlay');
       overlay.setAttribute('role', 'dialog');
       overlay.setAttribute('aria-modal', 'true');
+      overlay.hidden = true;
 
       const box = el('div', 'kawaii-pop-box');
       const head = el('div', 'kawaii-pop-head');
@@ -259,6 +268,7 @@
 
       const close = () => {
         overlay.classList.remove('is-open');
+        overlay.hidden = true;
         document.body.style.overflow = '';
       };
 
@@ -472,6 +482,7 @@
       const labels = { x: 'X / Twitter 全文预览', telegraph: 'Telegraph 全文预览', reddit: 'Reddit 全文预览' };
       m.badge.textContent = labels[target.type] || '站内预览';
       m.openLink.href = target.url;
+      m.overlay.hidden = false;
       m.overlay.classList.add('is-open');
       document.body.style.overflow = 'hidden';
 
@@ -521,12 +532,7 @@
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initExternalPreview);
-  } else {
-    initExternalPreview();
-  }
-// === 9. 当天以前显示具体日期 + 转发原消息时间显示在消息框右上角 ===
+  // === 9. 当天以前显示具体日期 + 转发原消息时间显示在消息框右上角 ===
   function initDateAndForwardTime() {
     const pad = n => String(n).padStart(2, '0');
     const formatDateTime = d =>
@@ -668,12 +674,7 @@
     }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initDateAndForwardTime);
-  } else {
-    initDateAndForwardTime();
-  }
-// === 10. 网页末尾 Material 3 Expressive 渐变半透明圆点装饰 ===
+  // === 10. 网页末尾 Material 3 Expressive 渐变半透明圆点装饰 ===
   function initM3FooterDots() {
     if (document.querySelector('.kawaii-m3-dots')) return;
     const wrap = document.createElement('div');
@@ -687,12 +688,7 @@
     document.body.appendChild(wrap);
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initM3FooterDots);
-  } else {
-    initM3FooterDots();
-  }
-async function initFullPagination() {
+  async function initFullPagination() {
     const params = new URLSearchParams(window.location.search);
     if (params.get('q')) return;
     const pagerHost = document.querySelector('main nav, .pagination');
@@ -710,9 +706,8 @@ async function initFullPagination() {
     const nativePrevHref = nativePrevEl ? nativePrevEl.getAttribute('href') : null;
 
     try {
-      const res = await fetch('/page-index.json', { cache: 'no-cache' });
-      if (!res.ok) return;
-      const data = await res.json();
+      const data = await getPageIndex();
+      if (!data) return;
       const cursors = data.cursors || [];
       const totalPages = cursors.length;
       if (totalPages <= 1) return;
@@ -740,7 +735,7 @@ async function initFullPagination() {
       const isHome = urlBefore === 0 && urlAfter === 0;
 
       // 获取已索引的最新动态 ID，用于识别同步空窗期内连发超过 20 条产生的未索引页
-      const latestIndexedId = Number(data?.state?.head?.[0]?.id || 0);
+      const latestIndexedId = Number(data?.latest_id || data?.state?.head?.[0]?.id || 0);
       const page2Cursor = Number(cursors[1] || 0);
 
       let currentPage = 1;
@@ -916,34 +911,29 @@ async function initFullPagination() {
       pagerHost.replaceWith(bar);
     } catch (_) {}
   }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initFullPagination);
-  } else {
-    initFullPagination();
-  }
-// === 11. 页头「随机漫步 / 去年同月」入口（紧贴导航栏刷新按钮右侧） ===
+
+  // === 11. 页头「随机漫步 / 去年同月」入口（紧贴导航栏刷新按钮右侧） ===
   async function initHeaderExplore() {
     const header = document.querySelector('header, #header');
     if (!header || document.querySelector('.kawaii-header-explore')) return;
 
+    const detectedLink = document.querySelector('a[href*="/before/"], a[href*="before="]');
+    let usePathMode = /\/(?:before|after)\/\d+/i.test(window.location.pathname);
+    if (detectedLink) {
+      usePathMode = /\/before\/\d+/i.test(detectedLink.getAttribute('href') || '');
+      try { sessionStorage.setItem('kawaii_path_mode', usePathMode ? '1' : '0'); } catch (_) {}
+    } else {
+      try {
+        if (sessionStorage.getItem('kawaii_path_mode') === '1') usePathMode = true;
+      } catch (_) {}
+    }
+
     try {
-      const res = await fetch('/page-index.json', { cache: 'no-cache' });
-      if (!res.ok) return;
-      const data = await res.json();
+      const data = await getPageIndex();
+      if (!data) return;
       const cursors = data.cursors || [];
       const totalPages = cursors.length;
       if (totalPages <= 1) return;
-
-      const detectedLink = document.querySelector('a[href*="/before/"], a[href*="before="]');
-      let usePathMode = /\/(?:before|after)\/\d+/i.test(window.location.pathname);
-      if (detectedLink) {
-        usePathMode = /\/before\/\d+/i.test(detectedLink.getAttribute('href') || '');
-        try { sessionStorage.setItem('kawaii_path_mode', usePathMode ? '1' : '0'); } catch (_) {}
-      } else {
-        try {
-          if (sessionStorage.getItem('kawaii_path_mode') === '1') usePathMode = true;
-        } catch (_) {}
-      }
 
       const pageUrl = p => {
         if (p <= 1) return '/';
@@ -1097,12 +1087,7 @@ async function initFullPagination() {
     } catch (_) {}
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initHeaderExplore);
-  } else {
-    initHeaderExplore();
-  }
-// === 12. 超长单条动态自动折叠（超过 560px + 80px 缓冲自动收起，单帖页不折叠） ===
+  // === 12. 超长单条动态自动折叠（超过 560px + 80px 缓冲自动收起，单帖页不折叠） ===
   function initLongPostCollapse() {
     if (/\/posts?\/\d+/i.test(window.location.pathname)) return;
 
@@ -1179,12 +1164,7 @@ async function initFullPagination() {
     window.addEventListener('load', scanAll, { once: true });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initLongPostCollapse);
-  } else {
-    initLongPostCollapse();
-  }
-// === 13. 桌面端键盘快捷键（← / → 翻页，/ 聚焦搜索框，Esc 退出输入） ===
+  // === 13. 桌面端键盘快捷键（← / → 翻页，/ 聚焦搜索框，Esc 退出输入） ===
   function initKeyboardShortcuts() {
     if (window.__kawaiiShortcutsBound) return;
     window.__kawaiiShortcutsBound = true;
@@ -1198,7 +1178,7 @@ async function initFullPagination() {
 
     const isOverlayOpen = () => Boolean(
       document.querySelector(
-        '.pswp--open, .glightbox-open, .fancybox__container, .medium-zoom--opened, .viewer-in, dialog[open], [role="dialog"]:not([hidden]), .modal.is-open, .lightbox.is-open'
+        '.kawaii-pop-overlay.is-open, .pswp--open, .glightbox-open, .fancybox__container, .medium-zoom--opened, .viewer-in, dialog[open], [role="dialog"]:not([hidden]), .modal.is-open, .lightbox.is-open'
       ) || document.body.classList.contains('fancybox-active')
     );
 
@@ -1290,8 +1270,20 @@ async function initFullPagination() {
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initKeyboardShortcuts);
-  } else {
+  function boot() {
+    enhanceUI();
+    initExternalPreview();
+    initDateAndForwardTime();
+    initM3FooterDots();
+    initFullPagination();
+    initHeaderExplore();
+    initLongPostCollapse();
     initKeyboardShortcuts();
   }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+  } else {
+    boot();
+  }
+})();
