@@ -1,14 +1,19 @@
+from __future__ import annotations
+
 import json
 import os
 import re
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
 PAGE_SIZE = 20
 HEAD_LIMIT = 200
 INDEX_PATH = Path("public/page-index.json")
+STATE_PATH = Path("data/page-index-state.json")
 MAX_FETCH_PAGES = 30
+REQUEST_INTERVAL_SECONDS = 0.3
 
 POST_ID_RE = re.compile(r'data-post="[^/"]+/(\d+)"')
 TIME_YM_RE = re.compile(r'<time[^>]+datetime="(\d{4}-\d{2})')
@@ -57,27 +62,55 @@ def fetch_page_posts(channel: str, before: int | None = None) -> list[dict]:
     raise RuntimeError(f"抓取频道页面失败: {last_err}")
 
 
+def load_index_and_state() -> tuple[dict, dict, bool]:
+    data = json.loads(INDEX_PATH.read_text(encoding="utf-8")) if INDEX_PATH.exists() else {}
+
+    if STATE_PATH.exists():
+        state = json.loads(STATE_PATH.read_text(encoding="utf-8"))
+        return data, state, False
+
+    if isinstance(data.get("state"), dict):
+        return data, data["state"], True
+
+    print(
+        f"Error: 找不到 {STATE_PATH}，且 {INDEX_PATH} 中不包含 state，无法增量同步。",
+        file=sys.stderr,
+    )
+    sys.exit(1)
+
+
+def write_outputs(public_index: dict, state_payload: dict) -> None:
+    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    STATE_PATH.write_text(
+        json.dumps(state_payload, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
+    INDEX_PATH.parent.mkdir(parents=True, exist_ok=True)
+    INDEX_PATH.write_text(
+        json.dumps(public_index, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
+
+
 def main() -> None:
     channel = get_channel()
-    if not INDEX_PATH.exists():
-        print(f"Error: 找不到 {INDEX_PATH}，请确认 page-index.json 已在 public/ 目录。", file=sys.stderr)
-        sys.exit(1)
+    data, state, migrated_from_public = load_index_and_state()
 
-    data = json.loads(INDEX_PATH.read_text(encoding="utf-8"))
-    state = data.get("state") or {}
     head: list[dict] = list(state.get("head") or [])
     tail_cursors: list[int] = list(state.get("tail_cursors") or [])
     tail_months: dict[str, int] = dict(state.get("tail_months") or {})
 
     if not head:
-        print("Error: page-index.json 缺少 state.head，无法增量同步。", file=sys.stderr)
+        print("Error: 增量状态缺少 head，无法增量同步。", file=sys.stderr)
         sys.exit(1)
 
     last_known_id = int(head[0]["id"])
     collected: dict[int, str] = {}
     before: int | None = None
 
-    for _ in range(MAX_FETCH_PAGES):
+    for page_idx in range(MAX_FETCH_PAGES):
+        if page_idx > 0:
+            time.sleep(REQUEST_INTERVAL_SECONDS)
         page_items = fetch_page_posts(channel, before)
         if not page_items:
             break
@@ -93,18 +126,35 @@ def main() -> None:
             break
         before = min_id
 
-    if not collected:
-        print(f"频道 @{channel} 暂无新动态（最新已索引 ID: {last_known_id}）。")
-        return
-
     existing_ids = {int(item["id"]) for item in head}
     new_posts = [
         {"id": mid, "ym": collected[mid]}
         for mid in sorted(collected.keys(), reverse=True)
         if mid not in existing_ids
     ]
+
     if not new_posts:
-        print("无新增去重动态。")
+        if migrated_from_public:
+            cursors = list(data.get("cursors") or [])
+            months = dict(data.get("months") or {})
+            total_posts = int(data.get("total_posts", len(head)))
+            write_outputs(
+                {
+                    "total_posts": total_posts,
+                    "total_pages": len(cursors),
+                    "latest_id": last_known_id,
+                    "cursors": cursors,
+                    "months": months,
+                },
+                {
+                    "head": head,
+                    "tail_cursors": tail_cursors,
+                    "tail_months": tail_months,
+                },
+            )
+            print(f"已完成索引状态拆分迁移（最新已索引 ID: {last_known_id}）。")
+        else:
+            print(f"频道 @{channel} 暂无新动态（最新已索引 ID: {last_known_id}）。")
         return
 
     head = new_posts + head
@@ -146,22 +196,20 @@ def main() -> None:
             months[ym] = pg
 
     total_posts = int(data.get("total_posts", len(head))) + len(new_posts)
-    updated = {
+    public_index = {
         "total_posts": total_posts,
         "total_pages": len(cursors),
+        "latest_id": int(head[0]["id"]),
         "cursors": cursors,
         "months": months,
-        "state": {
-            "head": head,
-            "tail_cursors": tail_cursors,
-            "tail_months": tail_months,
-        },
+    }
+    state_payload = {
+        "head": head,
+        "tail_cursors": tail_cursors,
+        "tail_months": tail_months,
     }
 
-    INDEX_PATH.write_text(
-        json.dumps(updated, ensure_ascii=False, separators=(",", ":")),
-        encoding="utf-8",
-    )
+    write_outputs(public_index, state_payload)
     print(f"增量同步完成：新增 {len(new_posts)} 条动态，当前共 {total_posts} 条 / {len(cursors)} 页。")
 
 
