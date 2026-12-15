@@ -262,9 +262,9 @@ header form:has(input)::before {
   width: 296px !important;
   height: 92px !important;
   background:
-    url("/deco.gif") right 0 bottom / 92px 92px no-repeat,
-    url("/deco2.gif") right 102px bottom / 92px 92px no-repeat,
-    url("/deco3.gif") right 204px bottom / 92px 92px no-repeat !important;
+    url("/kawaii/images/deco.webp") right 0 bottom / 92px 92px no-repeat,
+    url("/kawaii/images/deco2.webp") right 102px bottom / 92px 92px no-repeat,
+    url("/kawaii/images/deco3.webp") right 204px bottom / 92px 92px no-repeat !important;
   pointer-events: none !important;
 }
 
@@ -274,7 +274,7 @@ header form:has(input)::before {
   }
 }
 header {
-  background: #FFF url("/header-banner.jpeg") center / cover no-repeat !important;
+  background: #FFF url("/kawaii/images/header-banner.webp") center / cover no-repeat !important;
 }
 header {
   text-shadow:
@@ -596,9 +596,9 @@ header .tooltip {
     width: 216px !important;
     height: 64px !important;
     background:
-      url("/deco.gif") right 0 bottom / 64px 64px no-repeat,
-      url("/deco2.gif") right 76px bottom / 64px 64px no-repeat,
-      url("/deco3.gif") right 152px bottom / 64px 64px no-repeat !important;
+      url("/kawaii/images/deco.webp") right 0 bottom / 64px 64px no-repeat,
+      url("/kawaii/images/deco2.webp") right 76px bottom / 64px 64px no-repeat,
+      url("/kawaii/images/deco3.webp") right 152px bottom / 64px 64px no-repeat !important;
     pointer-events: none !important;
     z-index: 1 !important;
   }
@@ -754,7 +754,7 @@ a[aria-label*="top" i]:hover svg,
   filter: brightness(0) invert(1) !important;
 }
 
-/* === 2. 深色模式整体底色与页头（darkbanner.jpeg + 标题与简介统一纯白字配深色投影） === */
+/* === 2. 深色模式整体底色与页头（darkbanner.webp + 标题与简介统一纯白字配深色投影） === */
 html[data-theme="dark"] {
   color-scheme: dark !important;
 }
@@ -767,7 +767,7 @@ html[data-theme="dark"] body {
 }
 
 html[data-theme="dark"] header {
-  background: url("/darkbanner.jpeg") center / cover no-repeat !important;
+  background: url("/kawaii/images/darkbanner.webp") center / cover no-repeat !important;
   background-color: #2E2F2E !important;
   border: 1px solid #404448 !important;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35) !important;
