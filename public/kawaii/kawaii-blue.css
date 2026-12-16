@@ -390,7 +390,7 @@ nav {
 }
 
 nav a,
-button:not(:has(img, video)) {
+button:not(:has(img, video)):not(.modal__backdrop):not(.modal__close) {
   background: var(--kw-ctrl-bg) !important;
   border: var(--kw-ctrl-border) !important;
   border-radius: 99px !important;
@@ -429,7 +429,7 @@ nav::after {
 
 nav a:hover,
 html[data-theme="dark"] header nav a[aria-current="page"],
-button:not(:has(img, video)):hover,
+button:not(:has(img, video)):not(.modal__backdrop):not(.modal__close):hover,
 form:has(input) button:hover {
   background: var(--kw-ctrl-hover-bg) !important;
   border-color: var(--kw-ctrl-hover-border) !important;
@@ -437,7 +437,7 @@ form:has(input) button:hover {
 }
 
 nav a:hover *,
-button:not(:has(img, video)):hover svg,
+button:not(:has(img, video)):not(.modal__backdrop):not(.modal__close):hover svg,
 form:has(input) button:hover * {
   color: var(--kw-ctrl-hover-color) !important;
 }
@@ -875,7 +875,7 @@ article.post-entry:hover {
   box-shadow: 0 8px 20px #64B5F657 !important;
 }
 
-.post-content button,
+.post-content button:not(.modal__backdrop):not(.modal__close),
 article button:has(img, video) {
   background: none !important;
   border: 0 !important;
@@ -944,7 +944,7 @@ html:not([data-theme="dark"]) .tgme_widget_message_document_title:not(a) * {
   max-width: 100%;
 }
 
-.post-content img,
+.post-content img:not(.modal-img),
 .post-content video {
   max-height: 160px !important;
   width: auto !important;
@@ -953,7 +953,7 @@ html:not([data-theme="dark"]) .tgme_widget_message_document_title:not(a) * {
   border-radius: 12px !important;
 }
 
-.post-content img:only-of-type {
+.post-content img:only-of-type:not(.modal-img) {
   display: block !important;
   margin: 8px auto !important;
 }
@@ -966,9 +966,9 @@ html:not([data-theme="dark"]) .tgme_widget_message_document_title:not(a) * {
   margin: 8px auto !important;
 }
 
-.post-content div:has(> button:only-of-type > img),
-.post-content div:has(> a:only-of-type > img),
-.post-content div:has(> img:only-of-type) {
+.post-content div:not(.modal *):has(> button:only-of-type > img),
+.post-content div:not(.modal *):has(> a:only-of-type > img),
+.post-content div:not(.modal *):has(> img:only-of-type) {
   display: flex !important;
   justify-content: center !important;
 }
@@ -979,6 +979,7 @@ html:not([data-theme="dark"]) .tgme_widget_message_document_title:not(a) * {
   max-width: 90vw !important;
   width: auto !important;
   object-fit: contain !important;
+  border-radius: 12px !important;
 }
 
 html[data-theme="dark"] [popover] {
@@ -1045,11 +1046,11 @@ html[data-theme="dark"] article h2,
 html[data-theme="dark"] article h3,
 html[data-theme="dark"] article p,
 html[data-theme="dark"] article li,
-html[data-theme="dark"] article span,
+html[data-theme="dark"] article span:not(.modal *),
 html[data-theme="dark"] .post-content,
 html[data-theme="dark"] .post-content p,
-html[data-theme="dark"] .post-content div,
-html[data-theme="dark"] .post-content span {
+html[data-theme="dark"] .post-content div:not(.modal *),
+html[data-theme="dark"] .post-content span:not(.modal *) {
   color: #273752 !important;
 }
 
