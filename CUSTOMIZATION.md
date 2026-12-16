@@ -26,8 +26,8 @@
 在 Cloudflare Workers 的环境变量中通过 `HEADER_INJECT` / `FOOTER_INJECT` 引入自定义样式与脚本：
 
 ```html
-<script src="/kawaii/kawaii-ui.js?v=4" defer></script>
-<link rel="stylesheet" href="/kawaii/kawaii-blue.css?v=6">
+<script src="/kawaii/kawaii-ui.js?v=5" defer></script>
+<link rel="stylesheet" href="/kawaii/kawaii-blue.css?v=7">
 ```
 
 > 每次修改 `kawaii-ui.js` 或 `kawaii-blue.css` 后，建议递增 `?v=` 参数刷新浏览器与边缘缓存。

@@ -1308,11 +1308,24 @@
       return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
     };
 
-    const isOverlayOpen = () => Boolean(
-      document.querySelector(
-        '.kawaii-pop-overlay.is-open, .pswp--open, .glightbox-open, .fancybox__container, .medium-zoom--opened, .viewer-in, dialog[open], [role="dialog"]:not([hidden]), .modal.is-open, .lightbox.is-open'
-      ) || document.body.classList.contains('fancybox-active')
-    );
+    const getOpenPopoverModal = () => {
+      try {
+        return document.querySelector('dialog.modal:popover-open');
+      } catch (_) {
+        return null;
+      }
+    };
+
+    const isOverlayOpen = () => {
+      try {
+        if (document.querySelector(':popover-open')) return true;
+      } catch (_) {}
+      return Boolean(
+        document.querySelector(
+          '.kawaii-pop-overlay.is-open, .pswp--open, .glightbox-open, .fancybox__container, .medium-zoom--opened, .viewer-in, dialog[open], [role="dialog"]:not([hidden]), .modal.is-open, .lightbox.is-open'
+        ) || document.body.classList.contains('fancybox-active')
+      );
+    };
 
     const findSearchInput = () => {
       const inputs = Array.from(
@@ -1389,9 +1402,22 @@
         return;
       }
 
-      // ← / →：上下翻页
+      // ← / →：优先切换多图预览，否则整站上下翻页
       if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.shiftKey) {
-        if (e.repeat || isOverlayOpen()) return;
+        if (e.repeat) return;
+        const openModal = getOpenPopoverModal();
+        if (openModal) {
+          const navSel = e.key === 'ArrowLeft'
+            ? '.modal__radio:checked ~ .modal__nav--prev'
+            : '.modal__radio:checked ~ .modal__nav--next';
+          const nav = openModal.querySelector(navSel);
+          if (nav) {
+            e.preventDefault();
+            nav.click();
+          }
+          return;
+        }
+        if (isOverlayOpen()) return;
         if (active && (active.tagName === 'AUDIO' || active.tagName === 'VIDEO')) return;
         const href = findPageLink(e.key === 'ArrowLeft' ? 'prev' : 'next');
         if (href) {
