@@ -828,7 +828,10 @@ header .kawaii-header-explore .kawaii-explore-btn .kawaii-explore-ico * {
   transition: stroke .2s;
 }
 
-header .kawaii-header-explore .kawaii-explore-btn:hover {
+header .kawaii-header-explore .kawaii-explore-btn:hover,
+header .kawaii-header-explore a.kawaii-explore-btn:hover,
+header .kawaii-header-explore a.kawaii-explore-btn:visited:hover,
+header .kawaii-header-explore button.kawaii-explore-btn:hover {
   background: var(--kw-ctrl-hover-bg) !important;
   border-color: var(--kw-ctrl-hover-border) !important;
   color: var(--kw-ctrl-hover-color) !important;
