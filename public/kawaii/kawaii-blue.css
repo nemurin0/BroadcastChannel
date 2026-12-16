@@ -102,15 +102,6 @@
   --kw-pg-placeholder: #82C4F8;
   --kw-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' fill='none' stroke='%2342A5F5' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
-  /* 页头漫游按钮 */
-  --kw-explore-bg: rgba(255, 255, 255, 0.88);
-  --kw-explore-border: #FFFFFF;
-  --kw-explore-color: #42A5F5;
-  --kw-explore-shadow: 0 2px 8px rgba(144, 202, 249, 0.28);
-  --kw-explore-hover-bg: #42A5F5;
-  --kw-explore-hover-color: #FFFFFF;
-  --kw-explore-hover-shadow: 0 4px 12px rgba(100, 181, 246, 0.42);
-
   /* 超长动态折叠 */
   --kw-collapse-fade: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.88) 54%, #FFFFFF 86%);
   --kw-collapse-btn-bg: #E3F2FD;
@@ -213,14 +204,6 @@ html[data-theme="dark"] {
   --kw-pg-step-bg: #364B6E;
   --kw-pg-placeholder: #84A1C8;
   --kw-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' fill='none' stroke='%23AAC6E9' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-
-  --kw-explore-bg: rgba(39, 55, 82, 0.90);
-  --kw-explore-border: #4A648F;
-  --kw-explore-color: #AAC6E9;
-  --kw-explore-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
-  --kw-explore-hover-bg: #AAC6E9;
-  --kw-explore-hover-color: #273752;
-  --kw-explore-hover-shadow: 0 4px 14px rgba(170, 198, 233, 0.36);
 
   --kw-collapse-fade: linear-gradient(to bottom, rgba(170, 198, 233, 0) 0%, rgba(170, 198, 233, 0.90) 54%, #AAC6E9 86%);
   --kw-collapse-btn-bg: #273752;
@@ -774,7 +757,7 @@ header .tooltip {
   border-radius: 99px !important;
 }
 
-/* 页头「随机漫步 / 去年同月」快捷漫游按钮 */
+/* 页头「随机漫步 / 去年同月」快捷漫游按钮（与左侧导航按钮形状、配色与字体一致） */
 .kawaii-header-explore {
   display: inline-flex;
   align-items: center;
@@ -793,40 +776,42 @@ header .kawaii-header-explore a.kawaii-explore-btn,
 header .kawaii-header-explore a.kawaii-explore-btn:visited,
 header .kawaii-header-explore button.kawaii-explore-btn {
   display: inline-flex !important;
-  align-items: center;
-  justify-content: center;
+  align-items: center !important;
+  justify-content: center !important;
   gap: 6px;
   width: auto;
   min-width: max-content;
   max-width: none;
-  height: 36px;
-  padding: 0 14px !important;
-  margin: 0;
-  box-sizing: border-box;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 5px 14px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
   overflow: visible;
-  border-radius: 999px !important;
-  border: 1.5px solid var(--kw-explore-border) !important;
-  background: var(--kw-explore-bg) !important;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: var(--kw-explore-color) !important;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1;
+  vertical-align: middle !important;
+  border-radius: 99px !important;
+  border: var(--kw-ctrl-border) !important;
+  background: var(--kw-ctrl-bg) !important;
+  color: var(--kw-ctrl-color) !important;
+  font-family: inherit !important;
+  font-size: 14.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.3 !important;
   white-space: nowrap;
-  text-decoration: none;
+  text-decoration: none !important;
   cursor: pointer;
-  box-shadow: var(--kw-explore-shadow) !important;
-  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+  box-shadow: var(--kw-ctrl-shadow) !important;
+  transition: .2s;
 }
 
 header .kawaii-header-explore .kawaii-explore-btn .kawaii-explore-label,
 header .kawaii-header-explore .kawaii-explore-btn span {
-  color: var(--kw-explore-color) !important;
-  font-size: inherit;
-  font-weight: inherit;
-  line-height: 1;
-  transition: color 0.22s ease;
+  color: var(--kw-ctrl-color) !important;
+  font-family: inherit !important;
+  font-size: inherit !important;
+  font-weight: 400 !important;
+  line-height: inherit !important;
+  transition: color .2s;
 }
 
 header .kawaii-header-explore .kawaii-explore-btn .kawaii-explore-ico {
@@ -839,30 +824,26 @@ header .kawaii-header-explore .kawaii-explore-btn .kawaii-explore-ico {
 header .kawaii-header-explore .kawaii-explore-btn .kawaii-explore-ico,
 header .kawaii-header-explore .kawaii-explore-btn .kawaii-explore-ico * {
   fill: none !important;
-  stroke: var(--kw-explore-color) !important;
-  transition: stroke 0.22s ease;
+  stroke: var(--kw-ctrl-color) !important;
+  transition: stroke .2s;
 }
 
 header .kawaii-header-explore .kawaii-explore-btn:hover {
-  background: var(--kw-explore-hover-bg) !important;
-  border-color: var(--kw-explore-hover-bg) !important;
-  color: var(--kw-explore-hover-color) !important;
-  transform: translateY(-1px) scale(1.03);
-  box-shadow: var(--kw-explore-hover-shadow) !important;
+  background: var(--kw-ctrl-hover-bg) !important;
+  border-color: var(--kw-ctrl-hover-border) !important;
+  color: var(--kw-ctrl-hover-color) !important;
+  text-decoration: none !important;
+  box-shadow: var(--kw-ctrl-shadow) !important;
 }
 
 header .kawaii-header-explore .kawaii-explore-btn:hover .kawaii-explore-label,
 header .kawaii-header-explore .kawaii-explore-btn:hover span {
-  color: var(--kw-explore-hover-color) !important;
+  color: var(--kw-ctrl-hover-color) !important;
 }
 
 header .kawaii-header-explore .kawaii-explore-btn:hover .kawaii-explore-ico,
 header .kawaii-header-explore .kawaii-explore-btn:hover .kawaii-explore-ico * {
-  stroke: var(--kw-explore-hover-color) !important;
-}
-
-header .kawaii-header-explore .kawaii-explore-btn:active {
-  transform: scale(0.96);
+  stroke: var(--kw-ctrl-hover-color) !important;
 }
 
 /* === 4. 动态卡片、正文内容、媒体、引用与深色卡片适配 === */
@@ -1969,9 +1950,9 @@ footer ~ p a:hover {
   header .kawaii-header-explore .kawaii-explore-btn,
   header .kawaii-header-explore a.kawaii-explore-btn,
   header .kawaii-header-explore button.kawaii-explore-btn {
-    height: 32px;
-    padding: 0 11px !important;
-    font-size: 12px;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 5px 14px !important;
   }
 
   .kawaii-m3-dots {

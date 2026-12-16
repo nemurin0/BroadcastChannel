@@ -27,7 +27,7 @@
 
 ```html
 <script src="/kawaii/kawaii-ui.js?v=5" defer></script>
-<link rel="stylesheet" href="/kawaii/kawaii-blue.css?v=8">
+<link rel="stylesheet" href="/kawaii/kawaii-blue.css?v=9">
 ```
 
 > 每次修改 `kawaii-ui.js` 或 `kawaii-blue.css` 后，建议递增 `?v=` 参数刷新浏览器与边缘缓存。
