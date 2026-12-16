@@ -390,7 +390,7 @@ nav {
 }
 
 nav a,
-button:not(:has(img, video)):not(.modal__backdrop):not(.modal__close) {
+button:where(:not(:has(img, video), .modal__backdrop, .modal__close)) {
   background: var(--kw-ctrl-bg) !important;
   border: var(--kw-ctrl-border) !important;
   border-radius: 99px !important;
@@ -429,7 +429,7 @@ nav::after {
 
 nav a:hover,
 html[data-theme="dark"] header nav a[aria-current="page"],
-button:not(:has(img, video)):not(.modal__backdrop):not(.modal__close):hover,
+button:where(:not(:has(img, video), .modal__backdrop, .modal__close)):hover,
 form:has(input) button:hover {
   background: var(--kw-ctrl-hover-bg) !important;
   border-color: var(--kw-ctrl-hover-border) !important;
@@ -437,7 +437,7 @@ form:has(input) button:hover {
 }
 
 nav a:hover *,
-button:not(:has(img, video)):not(.modal__backdrop):not(.modal__close):hover svg,
+button:where(:not(:has(img, video), .modal__backdrop, .modal__close)):hover svg,
 form:has(input) button:hover * {
   color: var(--kw-ctrl-hover-color) !important;
 }
@@ -875,7 +875,7 @@ article.post-entry:hover {
   box-shadow: 0 8px 20px #64B5F657 !important;
 }
 
-.post-content button:not(.modal__backdrop):not(.modal__close),
+.post-content button:where(:not(.modal__backdrop, .modal__close)),
 article button:has(img, video) {
   background: none !important;
   border: 0 !important;
@@ -944,7 +944,7 @@ html:not([data-theme="dark"]) .tgme_widget_message_document_title:not(a) * {
   max-width: 100%;
 }
 
-.post-content img:not(.modal-img),
+.post-content img:where(:not(.modal-img)),
 .post-content video {
   max-height: 160px !important;
   width: auto !important;
@@ -953,7 +953,7 @@ html:not([data-theme="dark"]) .tgme_widget_message_document_title:not(a) * {
   border-radius: 12px !important;
 }
 
-.post-content img:only-of-type:not(.modal-img) {
+.post-content img:only-of-type:where(:not(.modal-img)) {
   display: block !important;
   margin: 8px auto !important;
 }
@@ -966,9 +966,9 @@ html:not([data-theme="dark"]) .tgme_widget_message_document_title:not(a) * {
   margin: 8px auto !important;
 }
 
-.post-content div:not(.modal *):has(> button:only-of-type > img),
-.post-content div:not(.modal *):has(> a:only-of-type > img),
-.post-content div:not(.modal *):has(> img:only-of-type) {
+.post-content div:where(:not(.modal *)):has(> button:only-of-type > img),
+.post-content div:where(:not(.modal *)):has(> a:only-of-type > img),
+.post-content div:where(:not(.modal *)):has(> img:only-of-type) {
   display: flex !important;
   justify-content: center !important;
 }
@@ -984,6 +984,29 @@ html:not([data-theme="dark"]) .tgme_widget_message_document_title:not(a) * {
 
 html[data-theme="dark"] [popover] {
   background: rgba(46, 47, 46, 0.92) !important;
+}
+
+/* 多图预览左右切换按钮：改用居中 SVG 箭头，避免字体基线偏下导致图案不居中 */
+.post-content .modal .modal__nav > span[aria-hidden="true"] {
+  display: none !important;
+}
+
+.post-content .modal .modal__nav::after {
+  content: "";
+  display: block;
+  width: 22px;
+  height: 22px;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 22px 22px;
+}
+
+.post-content .modal .modal__nav--prev::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='14.5 6 8.5 12 14.5 18'/%3E%3C/svg%3E");
+}
+
+.post-content .modal .modal__nav--next::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='9.5 6 15.5 12 9.5 18'/%3E%3C/svg%3E");
 }
 
 /* 深色模式：Links / Tags / 目录页（正文与链接自动继承 --kw-text / --kw-text-hover，此处仅处理标题与胶囊项） */
@@ -1046,12 +1069,24 @@ html[data-theme="dark"] article h2,
 html[data-theme="dark"] article h3,
 html[data-theme="dark"] article p,
 html[data-theme="dark"] article li,
-html[data-theme="dark"] article span:not(.modal *),
+html[data-theme="dark"] article span:where(:not(.modal *)),
 html[data-theme="dark"] .post-content,
 html[data-theme="dark"] .post-content p,
-html[data-theme="dark"] .post-content div:not(.modal *),
-html[data-theme="dark"] .post-content span:not(.modal *) {
+html[data-theme="dark"] .post-content div:where(:not(.modal *)),
+html[data-theme="dark"] .post-content span:where(:not(.modal *)) {
   color: #273752 !important;
+}
+
+/* 深色模式：纯文字链接预览卡片与可展开引用（复用冰蓝卡片内的引用底色与左侧竖线） */
+html[data-theme="dark"] .post-content .tgme_widget_message_link_preview:has(.link_preview_site_name):not(:has(.link_preview_image)),
+html[data-theme="dark"] .post-content .tg-expandable {
+  background: var(--kw-quote-bg) !important;
+  border-left: var(--kw-quote-border) !important;
+  border-radius: 12px !important;
+}
+
+html[data-theme="dark"] .post-content .tgme_widget_message_link_preview:has(.link_preview_site_name):not(:has(.link_preview_image)) {
+  padding: 8px 12px !important;
 }
 
 html[data-theme="dark"] .post-content b,
