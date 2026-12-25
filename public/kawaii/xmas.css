@@ -82,12 +82,13 @@ body.kawaii-xmas-active .site-header > .avatar-link .channel-avatar.kawaii-xmas-
   transition: opacity 0.3s ease;
 }
 
-/* Antigravity 同款纯亮白实色恒定高度雪地 */
+/* Antigravity 同款纯亮白实色恒定高度雪地（下移 3px 贴齐未悬停消息卡片顶部，消除缝隙） */
 #kawaii-xmas-snowbank {
   position: absolute;
   pointer-events: none;
   z-index: 4;
   display: block;
+  transform: translateY(3px);
   transition: opacity 0.3s ease;
 }
 
@@ -161,7 +162,7 @@ html.kawaii-xmas-hidden .kawaii-xmas-snowman {
   50% { opacity: 0.22; }
 }
 
-/* 雪地上的两只像素雪人 */
+/* 雪地上的两只像素雪人（取消漂浮动画，放大并稳稳踩进雪地里） */
 .kawaii-xmas-snowman {
   position: absolute !important;
   padding: 0 !important;
@@ -178,7 +179,6 @@ html.kawaii-xmas-hidden .kawaii-xmas-snowman {
   -webkit-user-drag: none;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
-  animation: kawaii-xmas-bob 3.6s ease-in-out infinite;
   transition: opacity 0.3s ease;
 }
 
@@ -189,8 +189,29 @@ html.kawaii-xmas-hidden .kawaii-xmas-snowman {
   box-shadow: none !important;
 }
 
+.kawaii-xmas-snowman--left {
+  width: 58px !important;
+  margin-top: -14px !important;
+  margin-left: -10px !important;
+}
+
 .kawaii-xmas-snowman--right {
-  animation-delay: 1.1s;
+  width: 48px !important;
+  margin-top: -11px !important;
+  margin-left: -7px !important;
+}
+
+@media (max-width: 37.5rem) {
+  .kawaii-xmas-snowman--left {
+    width: 46px !important;
+    margin-top: -8px !important;
+    margin-left: -8px !important;
+  }
+  .kawaii-xmas-snowman--right {
+    width: 38px !important;
+    margin-top: -8px !important;
+    margin-left: -6px !important;
+  }
 }
 
 .kawaii-xmas-snowman.is-hopping {
@@ -310,11 +331,6 @@ html.kawaii-xmas-hidden #kawaii-xmas-btn {
 @keyframes kawaii-xmas-float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-4px); }
-}
-
-@keyframes kawaii-xmas-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-1.5px); }
 }
 
 @keyframes kawaii-xmas-hop {
