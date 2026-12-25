@@ -98,6 +98,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   if (isManualRefresh && originalResponse.status >= 200 && originalResponse.status < 400) {
     response.headers.set('Cache-Control', 'no-store')
+    response.headers.set('CDN-Cache-Control', 'no-store')
+    response.headers.set('Cloudflare-CDN-Cache-Control', 'no-store')
   }
   else if (needsCacheHeaders) {
     response.headers.set('Cache-Control', 'public, max-age=300, s-maxage=300')

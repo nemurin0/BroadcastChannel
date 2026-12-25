@@ -13,6 +13,7 @@ interface TelegramHtmlParams {
   after?: string
   q?: string
   headers: Record<string, string>
+  bypassCache?: boolean
 }
 
 function getRequiredEnv(name: string): string {
@@ -30,17 +31,25 @@ export function getTelegramRequestHeaders(): Record<string, string> {
   }
 }
 
-async function fetchTelegramHtml({ host, channel, id, before, after, q, headers }: TelegramHtmlParams): Promise<string> {
+async function fetchTelegramHtml({ host, channel, id, before, after, q, headers, bypassCache }: TelegramHtmlParams): Promise<string> {
   const requestUrl = id
     ? `https://${host}/${channel}/${id}?embed=1&mode=tme`
     : `https://${host}/s/${channel}`
 
   return await $fetch<string, 'text'>(requestUrl, {
-    headers,
+    cache: bypassCache ? 'no-store' : undefined,
+    headers: bypassCache
+      ? {
+          ...headers,
+          'cache-control': 'no-cache',
+          'pragma': 'no-cache',
+        }
+      : headers,
     query: {
       before: before || undefined,
       after: after || undefined,
       q: q || undefined,
+      _: bypassCache ? String(Date.now()) : undefined,
     },
     responseType: 'text',
     timeout: 15000,
@@ -80,6 +89,7 @@ export async function loadChannelDocument(
     after,
     q,
     headers: getTelegramRequestHeaders(),
+    bypassCache,
   }
   const html = bypassCache
     ? await fetchTelegramHtml(requestParams)
