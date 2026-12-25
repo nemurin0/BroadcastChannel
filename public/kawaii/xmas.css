@@ -1,0 +1,293 @@
+/* ==========================================================================
+   Kawaii Blue — Pixel Christmas Easter Egg (v3)
+   Solid fixed-height Antigravity snowbank · No tree glow · Borderless bulbs
+   ========================================================================== */
+
+html:has(body.kawaii-xmas-active) {
+  overflow-x: clip;
+}
+
+body.kawaii-xmas-active header.site-header {
+  position: relative;
+  overflow: visible !important;
+}
+
+/* 圣诞限定像素风频道头像：取消圆形裁切，让圣诞帽与毛球自然探出（深浅双模式无白边） */
+body.kawaii-xmas-active .site-header > .avatar-link {
+  position: relative;
+  width: 52px;
+  height: 48px;
+  border-radius: 0 !important;
+  overflow: visible !important;
+}
+
+body.kawaii-xmas-active .site-header > .avatar-link .channel-avatar.kawaii-xmas-avatar {
+  position: absolute;
+  left: -2px;
+  bottom: 0;
+  width: 52px !important;
+  height: auto !important;
+  max-width: none !important;
+  border-radius: 0 !important;
+  object-fit: contain !important;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  filter: none;
+}
+
+@media (max-width: 37.5rem) {
+  body.kawaii-xmas-active .site-header > .avatar-link {
+    width: 42px;
+    height: 40px;
+  }
+  body.kawaii-xmas-active .site-header > .avatar-link .channel-avatar.kawaii-xmas-avatar {
+    width: 42px !important;
+  }
+}
+
+/* 纯净像素锐化渲染（不加发光与阴影） */
+.kawaii-px-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  filter: none;
+}
+
+/* 细雪 Canvas（覆盖页头、双树与雪地之上，绝不阻挡点击） */
+#kawaii-xmas-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 20;
+  transition: opacity 0.3s ease;
+}
+
+/* Antigravity 同款纯亮白实色恒定高度雪地 */
+#kawaii-xmas-snowbank {
+  position: absolute;
+  pointer-events: none;
+  z-index: 4;
+  display: block;
+  transition: opacity 0.3s ease;
+}
+
+html.kawaii-xmas-hidden #kawaii-xmas-canvas,
+html.kawaii-xmas-hidden #kawaii-xmas-snowbank,
+html.kawaii-xmas-hidden .kawaii-xmas-snowman {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 页头左右双像素圣诞树（无发光、无背景、加 !important 防 kawaii-blue.css button 规则覆盖） */
+.kawaii-xmas-tree {
+  position: absolute !important;
+  bottom: -24px !important;
+  top: auto !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+  cursor: pointer;
+  z-index: 5;
+  display: none !important;
+  align-items: flex-end;
+  justify-content: center;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.kawaii-xmas-tree:hover,
+.kawaii-xmas-tree:focus-visible {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  transform: translateY(-2px) scale(1.03);
+}
+
+.kawaii-xmas-tree:active {
+  transform: scale(0.96);
+}
+
+/* 无边框纯色闪烁彩灯像素点 */
+.kawaii-px-bulb {
+  position: absolute;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  pointer-events: none;
+  animation: kawaii-px-bulb-blink 1.5s steps(2, end) infinite;
+}
+
+.kawaii-px-bulb.d2 {
+  animation-delay: 0.45s;
+  animation-duration: 1.9s;
+}
+
+.kawaii-px-bulb.d3 {
+  animation-delay: 0.9s;
+  animation-duration: 1.65s;
+}
+
+@keyframes kawaii-px-bulb-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.22; }
+}
+
+/* 雪地上的两只像素雪人 */
+.kawaii-xmas-snowman {
+  position: absolute !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  z-index: 22;
+  transform-origin: bottom center;
+  animation: kawaii-xmas-bob 3.6s ease-in-out infinite;
+  transition: opacity 0.3s ease;
+}
+
+.kawaii-xmas-snowman:hover,
+.kawaii-xmas-snowman:focus-visible {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.kawaii-xmas-snowman--right {
+  animation-delay: 1.1s;
+}
+
+.kawaii-xmas-snowman.is-hopping {
+  animation: kawaii-xmas-hop 0.48s ease-out;
+}
+
+/* 两侧空白区像素装饰挂件栏（仅宽屏 >=1520px 显示） */
+.kawaii-xmas-rail {
+  position: fixed;
+  top: 256px;
+  bottom: 64px;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 18px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.kawaii-xmas-orn-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.kawaii-xmas-orn {
+  pointer-events: none;
+  animation: kawaii-xmas-float 4.4s ease-in-out infinite;
+}
+
+.kawaii-xmas-orn.is-alt {
+  animation-duration: 5.1s;
+  animation-delay: 0.9s;
+}
+
+@media (min-width: 1520px) {
+  .kawaii-xmas-tree {
+    display: flex !important;
+    width: clamp(66px, calc((100vw - 1360px) / 2 - 22px), 130px);
+  }
+  .kawaii-xmas-tree--left {
+    right: calc(100% + 14px) !important;
+    left: auto !important;
+    aspect-ratio: 45 / 69;
+  }
+  .kawaii-xmas-tree--right {
+    left: calc(100% + 14px) !important;
+    right: auto !important;
+    aspect-ratio: 59 / 82;
+  }
+  .kawaii-xmas-rail {
+    display: flex;
+    width: clamp(66px, calc((100vw - 1360px) / 2 - 20px), 138px);
+  }
+  .kawaii-xmas-rail--left {
+    left: max(8px, calc((100vw - 1360px) / 4 - 44px));
+  }
+  .kawaii-xmas-rail--right {
+    right: max(8px, calc((100vw - 1360px) / 4 - 44px));
+  }
+}
+
+/* 右上角雪花开关按钮 */
+#kawaii-xmas-btn {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: var(--kw-ctrl-bg) !important;
+  border: var(--kw-ctrl-border) !important;
+  color: var(--kw-ctrl-color) !important;
+  box-shadow: var(--kw-ctrl-shadow) !important;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+#kawaii-xmas-btn:hover {
+  background: var(--kw-ctrl-hover-bg) !important;
+  border-color: var(--kw-ctrl-hover-border) !important;
+  color: var(--kw-ctrl-hover-color) !important;
+}
+
+#kawaii-xmas-btn:hover svg {
+  color: var(--kw-ctrl-hover-color) !important;
+}
+
+html.kawaii-xmas-hidden #kawaii-xmas-btn {
+  opacity: 0.58;
+}
+
+@keyframes kawaii-xmas-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes kawaii-xmas-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.5px); }
+}
+
+@keyframes kawaii-xmas-hop {
+  0% { transform: translateY(0) scale(1, 1); }
+  30% { transform: translateY(-9px) scale(0.95, 1.07); }
+  65% { transform: translateY(1px) scale(1.06, 0.94); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kawaii-px-bulb,
+  .kawaii-xmas-orn,
+  .kawaii-xmas-snowman {
+    animation: none !important;
+  }
+  .kawaii-xmas-tree {
+    transition: none !important;
+  }
+}
