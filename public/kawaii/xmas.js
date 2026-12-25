@@ -3,7 +3,7 @@
 
   // ==================== 圣诞彩蛋一键总开关 ====================
   const XMAS_ENABLED = true;      // 过完节改为 false 即可一键彻底关闭（零 DOM、零动画、还原原头像）
-  const XMAS_AUTO_SEASON = false; // 改为 true 则每年 12月20日–1月1日 自动开启
+  const XMAS_AUTO_SEASON = true; // 改为 true 则每年 12月20日–1月1日 自动开启
   // =============================================================
 
   if (window.__kawaiiXmasLoaded) return;
