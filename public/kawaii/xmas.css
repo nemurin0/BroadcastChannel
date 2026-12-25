@@ -12,13 +12,18 @@ body.kawaii-xmas-active header.site-header {
   overflow: visible !important;
 }
 
-/* 圣诞限定像素风频道头像：取消圆形裁切，让圣诞帽与毛球自然探出（深浅双模式无白边） */
+/* 圣诞限定像素风频道头像：取消圆形裁切，让圣诞帽与毛球自然探出（深浅双模式无白边，禁止拖拽与选中） */
 body.kawaii-xmas-active .site-header > .avatar-link {
   position: relative;
   width: 52px;
   height: 48px;
   border-radius: 0 !important;
   overflow: visible !important;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body.kawaii-xmas-active .site-header > .avatar-link .channel-avatar.kawaii-xmas-avatar {
@@ -34,6 +39,11 @@ body.kawaii-xmas-active .site-header > .avatar-link .channel-avatar.kawaii-xmas-
   image-rendering: crisp-edges;
   image-rendering: pixelated;
   filter: none;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
 }
 
 @media (max-width: 37.5rem) {
