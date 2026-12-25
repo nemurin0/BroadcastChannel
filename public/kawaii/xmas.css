@@ -98,11 +98,11 @@ html.kawaii-xmas-hidden .kawaii-xmas-snowman {
   pointer-events: none;
 }
 
-/* 页头左右双像素圣诞树（无发光、无背景、加 !important 防 kawaii-blue.css button 规则覆盖） */
+/* 两侧顶部双像素圣诞树（固定于空白区中央，底边严格高于下方装饰栏不重合，彩灯百分比精准对齐） */
 .kawaii-xmas-tree {
-  position: absolute !important;
-  bottom: -24px !important;
+  position: fixed !important;
   top: auto !important;
+  bottom: calc(100vh - 236px) !important;
   padding: 0 !important;
   margin: 0 !important;
   border: 0 !important;
@@ -115,6 +115,7 @@ html.kawaii-xmas-hidden .kawaii-xmas-snowman {
   display: none !important;
   align-items: flex-end;
   justify-content: center;
+  transform-origin: bottom center;
   user-select: none;
   -webkit-user-select: none;
   -webkit-user-drag: none;
@@ -242,18 +243,22 @@ html.kawaii-xmas-hidden .kawaii-xmas-snowman {
 
 @media (min-width: 1520px) {
   .kawaii-xmas-tree {
+    --kw-rail-w: clamp(66px, calc((100vw - 1360px) / 2 - 28px), 220px);
     display: flex !important;
-    width: clamp(66px, calc((100vw - 1360px) / 2 - 22px), 130px);
   }
   .kawaii-xmas-tree--left {
-    right: calc(100% + 14px) !important;
-    left: auto !important;
+    --kw-tree-w: min(var(--kw-rail-w), calc(224px * 45 / 69));
+    width: var(--kw-tree-w) !important;
     aspect-ratio: 45 / 69;
+    left: calc(((100vw - 1360px) / 2 - var(--kw-tree-w)) / 2) !important;
+    right: auto !important;
   }
   .kawaii-xmas-tree--right {
-    left: calc(100% + 14px) !important;
-    right: auto !important;
+    --kw-tree-w: min(var(--kw-rail-w), calc(224px * 59 / 82));
+    width: var(--kw-tree-w) !important;
     aspect-ratio: 59 / 82;
+    right: calc(((100vw - 1360px) / 2 - var(--kw-tree-w)) / 2) !important;
+    left: auto !important;
   }
   .kawaii-xmas-rail {
     --kw-rail-w: clamp(66px, calc((100vw - 1360px) / 2 - 28px), 220px);
