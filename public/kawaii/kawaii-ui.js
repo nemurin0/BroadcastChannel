@@ -83,7 +83,9 @@
       refreshBtn.innerHTML = ICONS.refresh;
       refreshBtn.addEventListener('click', () => {
         refreshBtn.classList.add('is-spinning');
-        window.location.href = '/';
+        const url = new URL('/', window.location.origin);
+        url.searchParams.set('refresh', String(Date.now()));
+        window.location.href = url.toString();
       });
 
       const links = Array.from(nav.querySelectorAll('a'));
@@ -1428,7 +1430,17 @@
     });
   }
 
+  function cleanRefreshQuery() {
+    if (!window.location.search.includes('refresh=')) return;
+    const cleanUrl = new URL(window.location.href);
+    if (cleanUrl.searchParams.has('refresh')) {
+      cleanUrl.searchParams.delete('refresh');
+      window.history.replaceState(null, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+    }
+  }
+
   function boot() {
+    cleanRefreshQuery();
     enhanceUI();
     initExternalPreview();
     initDateAndForwardTime();
