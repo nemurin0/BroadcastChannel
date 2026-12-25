@@ -14,7 +14,6 @@ export const GET: APIRoute = () => {
   const hasLinks = Boolean(getEnv(import.meta.env, 'LINKS'))
 
   const prerenderMatches = [
-    withBasePath(basePath, '/'),
     ...(hasTags ? [withBasePath(basePath, '/tags')] : []),
     ...(hasLinks ? [withBasePath(basePath, '/links')] : []),
   ]
@@ -33,17 +32,21 @@ export const GET: APIRoute = () => {
 
   return Response.json({
     tag: 'broadcastchannel-nav',
-    prerender: [
-      {
-        where: {
-          and: [
-            { href_matches: prerenderMatches },
-            ...exclusions,
+    ...(prerenderMatches.length > 0
+      ? {
+          prerender: [
+            {
+              where: {
+                and: [
+                  { href_matches: prerenderMatches },
+                  ...exclusions,
+                ],
+              },
+              eagerness: 'moderate',
+            },
           ],
-        },
-        eagerness: 'moderate',
-      },
-    ],
+        }
+      : {}),
     prefetch: [
       {
         where: {

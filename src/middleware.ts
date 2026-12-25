@@ -24,7 +24,7 @@ export function shouldApplyDefaultCache(response: Response): boolean {
 export const onRequest = defineMiddleware(async (context, next) => {
   const isDataPath = /\.(?:json|xml)$/.test(context.url.pathname)
   const rootPath = import.meta.env.BASE_URL || '/'
-  const isManualRefresh = (context.url.pathname === '/' || context.url.pathname === rootPath) && context.url.searchParams.has('refresh')
+  const isHomePage = context.url.pathname === '/' || context.url.pathname === rootPath
 
   if (isDataPath && context.request.method === 'OPTIONS') {
     return new Response(null, {
@@ -96,7 +96,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     }
   }
 
-  if (isManualRefresh && originalResponse.status >= 200 && originalResponse.status < 400) {
+  if (isHomePage && originalResponse.status >= 200 && originalResponse.status < 400) {
     response.headers.set('Cache-Control', 'no-store')
     response.headers.set('CDN-Cache-Control', 'no-store')
     response.headers.set('Cloudflare-CDN-Cache-Control', 'no-store')

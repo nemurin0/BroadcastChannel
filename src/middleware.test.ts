@@ -124,14 +124,16 @@ describe('middleware response handling', () => {
     expect(Object.fromEntries(response.headers)).toEqual(headers)
   })
 
-  it('disables caching for manual homepage refreshes', async () => {
-    const response = await onRequest(requestContext('/?refresh=123456'), async () => new Response('<html></html>', {
+  it.each(['/', '/?refresh=123456'])('disables caching for homepage request %s', async (path) => {
+    const response = await onRequest(requestContext(path), async () => new Response('<html></html>', {
       headers: { 'Content-Type': 'text/html; charset=utf-8' },
     }))
 
     assert(response instanceof Response)
     expect(response.status).toBe(200)
     expect(response.headers.get('Cache-Control')).toBe('no-store')
+    expect(response.headers.get('CDN-Cache-Control')).toBe('no-store')
+    expect(response.headers.get('Cloudflare-CDN-Cache-Control')).toBe('no-store')
   })
 
   it('preserves legacy tag rewrites, RSS locals, and HTML headers', async () => {

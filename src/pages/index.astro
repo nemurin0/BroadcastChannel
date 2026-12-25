@@ -2,8 +2,7 @@
 import PostsPage from '../components/PostsPage.astro'
 import { getChannelInfo } from '../lib/telegram'
 
-const bypassCache = Astro.url.searchParams.has('refresh')
-const channel = await getChannelInfo({ bypassCache })
+const channel = await getChannelInfo({ bypassCache: true })
 ---
 
 <PostsPage channel={channel} after={false} pageClass="feed" pageType="home" />
