@@ -23,6 +23,8 @@ export function shouldApplyDefaultCache(response: Response): boolean {
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const isDataPath = /\.(?:json|xml)$/.test(context.url.pathname)
+  const rootPath = import.meta.env.BASE_URL || '/'
+  const isManualRefresh = (context.url.pathname === '/' || context.url.pathname === rootPath) && context.url.searchParams.has('refresh')
 
   if (isDataPath && context.request.method === 'OPTIONS') {
     return new Response(null, {
@@ -94,8 +96,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
     }
   }
 
-  if (needsCacheHeaders) {
+  if (isManualRefresh && originalResponse.status >= 200 && originalResponse.status < 400) {
+    response.headers.set('Cache-Control', 'no-store')
+  }
+  else if (needsCacheHeaders) {
     response.headers.set('Cache-Control', 'public, max-age=300, s-maxage=300')
+  }
+
+  if (needsCacheHeaders) {
     if (!response.headers.has('X-Content-Type-Options')) {
       response.headers.set('X-Content-Type-Options', 'nosniff')
     }

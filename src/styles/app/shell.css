@@ -42,6 +42,7 @@
     display: inline-flex;
     min-width: 0;
     align-items: center;
+    justify-self: start;
     color: var(--heading-color);
     text-decoration: none;
     view-transition-name: site-title;

@@ -40,6 +40,7 @@ export interface GetChannelInfoParams {
   before?: string
   after?: string
   q?: string
+  bypassCache?: boolean
 }
 
 export interface NavItem {

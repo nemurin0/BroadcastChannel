@@ -67,12 +67,12 @@ const loadTelegramHtml = defineCachedFunction(fetchTelegramHtml, {
 export async function loadChannelDocument(
   params: GetChannelInfoParams & { id?: string } = {},
 ): Promise<LoadedChannelDocument> {
-  const { before, after, q, id } = params
+  const { before, after, q, id, bypassCache } = params
   const host = getTelegramHost(import.meta.env)
   const channel = getRequiredEnv('CHANNEL')
   const staticProxy = getStaticProxy(import.meta.env)
   const reactionsEnabled = getBooleanEnv(import.meta.env, 'REACTIONS')
-  const html = await loadTelegramHtml({
+  const requestParams: TelegramHtmlParams = {
     host,
     channel,
     id,
@@ -80,7 +80,10 @@ export async function loadChannelDocument(
     after,
     q,
     headers: getTelegramRequestHeaders(),
-  })
+  }
+  const html = bypassCache
+    ? await fetchTelegramHtml(requestParams)
+    : await loadTelegramHtml(requestParams)
 
   return {
     $: cheerio.load(html, {}, false),

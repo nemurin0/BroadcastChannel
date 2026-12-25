@@ -31,8 +31,8 @@ export async function getChannelPost(id: string): Promise<Post | null> {
 }
 
 export async function getChannelInfo(params: GetChannelInfoParams = {}): Promise<ChannelInfo> {
-  const { before = '', after = '', q = '' } = params
-  const { $, channel, telegramHost, staticProxy, reactionsEnabled } = await loadChannelDocument({ before, after, q })
+  const { before = '', after = '', q = '', bypassCache = false } = params
+  const { $, channel, telegramHost, staticProxy, reactionsEnabled } = await loadChannelDocument({ before, after, q, bypassCache })
   const postNodes = $('.tgme_channel_history .tgme_widget_message_wrap').toArray().reverse()
   const avatar = $('.tgme_page_photo_image img').attr('src')
   const { beforeCursor, afterCursor } = extractPaginationCursors($)
