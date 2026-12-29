@@ -8,10 +8,10 @@
 
   let pageIndexPromise = null;
   function getPageIndex() {
-    if (!pageIndexPromise) {
-      pageIndexPromise = fetch('/page-index.json')
+      pageIndexPromise = fetch('/api/page-index.json')
         .then(res => (res.ok ? res.json() : null))
-        .catch(() => null);
+        .then(data => (data && Array.isArray(data.cursors) ? data : fetch('/page-index.json').then(r => (r.ok ? r.json() : null))))
+        .catch(() => fetch('/page-index.json').then(r => (r.ok ? r.json() : null)).catch(() => null));
     }
     return pageIndexPromise;
   }
@@ -1010,10 +1010,71 @@
         if (select.value) window.location.href = pageUrl(Number(select.value));
       });
 
-      row2.append(numBox, goBtn, select);
-      bar.append(row1, row2);
-      pagerHost.replaceWith(bar);
-    } catch (_) {}
+      const dayKeys = Object.keys(data.days || {})
+        .filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k))
+        .sort();
+      const monthKeys = Object.keys(data.months || {})
+        .filter(k => /^\d{4}-\d{2}$/.test(k))
+        .sort();
+
+      const resolvePageForDate = targetYmd => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(targetYmd)) return null;
+        if (data.days && data.days[targetYmd]) return Number(data.days[targetYmd]);
+
+        if (dayKeys.length) {
+          const newestDay = dayKeys[dayKeys.length - 1];
+          const oldestDay = dayKeys[0];
+          if (targetYmd > newestDay) return 1;
+          if (targetYmd >= oldestDay) {
+            let bestEarlier = null;
+            for (let i = dayKeys.length - 1; i >= 0; i -= 1) {
+              if (dayKeys[i] <= targetYmd) {
+                bestEarlier = dayKeys[i];
+                break;
+              }
+            }
+            if (bestEarlier) return Number(data.days[bestEarlier]);
+            return Number(data.days[oldestDay]);
+          }
+        }
+
+        const targetYm = targetYmd.slice(0, 7);
+        if (data.months && data.months[targetYm]) return Number(data.months[targetYm]);
+        if (monthKeys.length) {
+          for (let i = monthKeys.length - 1; i >= 0; i -= 1) {
+            if (monthKeys[i] <= targetYm) return Number(data.months[monthKeys[i]]);
+          }
+          return Number(data.months[monthKeys[0]]);
+        }
+        return null;
+      };
+
+      const dateInput = document.createElement('input');
+      dateInput.type = 'date';
+      dateInput.className = 'kawaii-pg-date';
+      dateInput.setAttribute('aria-label', '按日期跳转');
+      if (monthKeys.length || dayKeys.length) {
+        dateInput.min = monthKeys.length ? `${monthKeys[0]}-01` : dayKeys[0];
+        const lastYm = monthKeys[monthKeys.length - 1];
+        const lastYmEnd = lastYm ? `${lastYm}-${String(new Date(Number(lastYm.slice(0, 4)), Number(lastYm.slice(5, 7)), 0).getDate()).padStart(2, '0')}` : '';
+        const maxDay = dayKeys.length ? dayKeys[dayKeys.length - 1] : lastYmEnd;
+        dateInput.max = maxDay;
+      }
+      dateInput.title = dayKeys.length
+        ? `按日期跳转（已精确索引 ${dayKeys.length} 天，未回填日期自动回退到同月）`
+        : '按日期跳转（尚未回填按日锚点，自动回退到同月）';
+      if (data.updated_at && !isUnindexed) {
+        input.title = `索引更新于 ${data.updated_at}${data.source ? `（${data.source}）` : ''}`;
+      }
+      dateInput.addEventListener('change', () => {
+        if (!dateInput.value) return;
+        const target = resolvePageForDate(dateInput.value);
+        if (target && target >= 1) {
+          window.location.href = pageUrl(Math.min(totalPages, target));
+        }
+      });
+
+      row2.append(numBox, goBtn, select, dateInput);
   }
 
   // === 11. 页头「随机漫步 / 去年同月」入口（紧贴导航栏刷新按钮右侧） ===
