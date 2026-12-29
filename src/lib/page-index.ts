@@ -16,6 +16,7 @@ export interface CloudflareRuntimeEnv {
 
 export interface PageIndexPayload {
   version?: number
+  tz?: string
   updated_at?: string
   source?: string
   total_posts?: number
@@ -69,7 +70,7 @@ export function parseValidPageIndex(raw: unknown): PageIndexPayload | null {
 
 function buildJsonResponse(body: string, source: 'kv' | 'static'): Response {
   const cacheControl = source === 'kv'
-    ? 'public, max-age=60, s-maxage=60, stale-while-revalidate=300'
+    ? 'public, max-age=15, s-maxage=30, stale-while-revalidate=60'
     : 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600'
 
   return new Response(body, {

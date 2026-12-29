@@ -7,7 +7,8 @@ import {
 } from './page-index'
 
 const SAMPLE_INDEX = {
-  version: 2,
+  version: 3,
+  tz: 'Asia/Shanghai',
   updated_at: '2026-12-29T12:00:00Z',
   source: 'kv',
   total_posts: 100,
@@ -50,7 +51,7 @@ describe('page-index helper', () => {
     expect(assetsFetch).not.toHaveBeenCalled()
     expect(response.status).toBe(200)
     expect(response.headers.get('X-Page-Index-Source')).toBe('kv')
-    expect(response.headers.get('Cache-Control')).toContain('s-maxage=60')
+    expect(response.headers.get('Cache-Control')).toContain('s-maxage=30')
     expect(await response.json()).toEqual(SAMPLE_INDEX)
   })
 
