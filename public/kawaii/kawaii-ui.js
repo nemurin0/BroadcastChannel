@@ -933,8 +933,12 @@
           dots.textContent = '…';
           row1.appendChild(dots);
         }
+               // 相邻页码优先使用 Telegram 实时游标，避免首页与 KV 同步间隔导致点「2」错位
+        let numHref = pageUrl(p);
+        if (!isUnindexed && nativeNextHref && p === currentPage + 1) numHref = nativeNextHref;
+        if (!isUnindexed && nativePrevHref && p === currentPage - 1) numHref = nativePrevHref;
         // 未索引新帖区间取消数字按钮高亮
-        row1.appendChild(makeLink(String(p), pageUrl(p), false, !isUnindexed && p === currentPage, p >= 100));
+        row1.appendChild(makeLink(String(p), numHref, false, !isUnindexed && p === currentPage, p >= 100));
         prevNum = p;
       }
 
