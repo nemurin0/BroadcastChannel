@@ -10,6 +10,22 @@ declare namespace App {
   }
 }
 
+declare module 'cloudflare:workers' {
+  export interface CloudflareKvBinding {
+    get: (key: string, type?: 'text' | 'json') => Promise<unknown>
+  }
+
+  export interface CloudflareAssetsBinding {
+    fetch: (input: Request | URL | string) => Promise<Response>
+  }
+
+  export const env: Record<string, unknown> & {
+    PAGE_INDEX_KV?: CloudflareKvBinding
+    SESSION?: CloudflareKvBinding
+    ASSETS?: CloudflareAssetsBinding
+  }
+}
+
 declare module 'sanitize-html' {
   export interface SanitizeHtmlFrame {
     tag: string

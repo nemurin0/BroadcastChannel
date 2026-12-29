@@ -53,6 +53,7 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     ssr: {
+      external: ['cloudflare:workers'],
       noExternal: (process.env.DOCKER || adapterProvider === 'edgeone') ? true : undefined,
     },
   },

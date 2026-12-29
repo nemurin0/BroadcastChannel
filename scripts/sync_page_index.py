@@ -1,23 +1,44 @@
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import re
 import sys
 import time
+import urllib.error
+import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 PAGE_SIZE = 20
 HEAD_LIMIT = 200
+BASE_HEAD_PAGES = HEAD_LIMIT // PAGE_SIZE
 INDEX_PATH = Path("public/page-index.json")
 STATE_PATH = Path("data/page-index-state.json")
+WRANGLER_PATH = Path("wrangler.jsonc")
 WORKFLOW_PATH = Path(".github/workflows/update-page-index.yml")
+
 MAX_FETCH_PAGES = 30
-REQUEST_INTERVAL_SECONDS = 0.3
+RECONCILE_MAX_PAGES = 14
+REQUEST_INTERVAL_SECONDS = 0.2
+BACKFILL_WORKERS = 6
+BACKFILL_TIMEOUT_SECONDS = 20
+
+KV_PUBLIC_KEY = "page-index:public"
+KV_STATE_KEY = "page-index:state"
 
 POST_ID_RE = re.compile(r'data-post="[^/"]+/(\d+)"')
+TIME_YMD_RE = re.compile(r'<time[^>]+datetime="(\d{4}-\d{2}-\d{2})')
 TIME_YM_RE = re.compile(r'<time[^>]+datetime="(\d{4}-\d{2})')
+KV_ID_RE = re.compile(r'"binding"\s*:\s*"(?:PAGE_INDEX_KV|SESSION)"[^}]*?"id"\s*:\s*"([a-f0-9]+)"', re.S)
+
+
+def utc_now_iso() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def get_channel() -> str:
@@ -30,8 +51,84 @@ def get_channel() -> str:
     return raw
 
 
-def fetch_page_posts(channel: str, before: int | None = None) -> list[dict]:
-    last_err = None
+def detect_kv_namespace_id() -> str:
+    env_id = (os.environ.get("CLOUDFLARE_KV_NAMESPACE_ID") or "").strip()
+    if env_id:
+        return env_id
+    if WRANGLER_PATH.exists():
+        text = WRANGLER_PATH.read_text(encoding="utf-8", errors="ignore")
+        m = KV_ID_RE.search(text)
+        if m:
+            return m.group(1)
+    return ""
+
+
+class CloudflareKvClient:
+    def __init__(self, account_id: str, namespace_id: str, api_token: str) -> None:
+        self.base_url = (
+            f"https://api.cloudflare.com/client/v4/accounts/{account_id}"
+            f"/storage/kv/namespaces/{namespace_id}/values"
+        )
+        self.api_token = api_token
+
+    def get_json(self, key: str) -> dict[str, Any] | None:
+        url = f"{self.base_url}/{urllib.parse.quote(key, safe='')}"
+        req = urllib.request.Request(
+            url,
+            headers={"Authorization": f"Bearer {self.api_token}"},
+            method="GET",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                raw = resp.read().decode("utf-8", errors="ignore")
+                parsed = json.loads(raw)
+                return parsed if isinstance(parsed, dict) else None
+        except urllib.error.HTTPError as err:
+            if err.code == 404:
+                return None
+            raise RuntimeError(f"读取 Cloudflare KV ({key}) 失败: HTTP {err.code}") from err
+
+    def put_json(self, key: str, payload: dict[str, Any]) -> None:
+        url = f"{self.base_url}/{urllib.parse.quote(key, safe='')}"
+        body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        req = urllib.request.Request(
+            url,
+            data=body,
+            headers={
+                "Authorization": f"Bearer {self.api_token}",
+                "Content-Type": "application/json",
+            },
+            method="PUT",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                if resp.status >= 300:
+                    raise RuntimeError(f"写入 Cloudflare KV ({key}) 失败: HTTP {resp.status}")
+        except urllib.error.HTTPError as err:
+            detail = err.read().decode("utf-8", errors="ignore")[:300]
+            raise RuntimeError(f"写入 Cloudflare KV ({key}) 失败: HTTP {err.code} {detail}") from err
+
+
+def parse_page_posts(html: str) -> list[dict[str, Any]]:
+    chunks = html.split('<div class="tgme_widget_message_wrap')
+    items: list[dict[str, Any]] = []
+    for chunk in chunks[1:]:
+        m_id = POST_ID_RE.search(chunk)
+        if not m_id:
+            continue
+        m_ymd = TIME_YMD_RE.search(chunk)
+        m_ym = TIME_YM_RE.search(chunk)
+        ymd = m_ymd.group(1) if m_ymd else ""
+        ym = ymd[:7] if ymd else (m_ym.group(1) if m_ym else "unknown")
+        entry: dict[str, Any] = {"id": int(m_id.group(1)), "ym": ym}
+        if ymd:
+            entry["ymd"] = ymd
+        items.append(entry)
+    return items
+
+
+def fetch_page_posts(channel: str, before: int | None = None, timeout: int = BACKFILL_TIMEOUT_SECONDS) -> list[dict[str, Any]]:
+    last_err: Exception | None = None
     for host in ("t.me", "telegram.me"):
         url = f"https://{host}/s/{channel}"
         if before:
@@ -44,26 +141,15 @@ def fetch_page_posts(channel: str, before: int | None = None) -> list[dict]:
             },
         )
         try:
-            with urllib.request.urlopen(req, timeout=20) as resp:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
                 html = resp.read().decode("utf-8", errors="ignore")
-            chunks = html.split('<div class="tgme_widget_message_wrap')
-            items = []
-            for chunk in chunks[1:]:
-                m_id = POST_ID_RE.search(chunk)
-                if not m_id:
-                    continue
-                m_dt = TIME_YM_RE.search(chunk)
-                items.append({
-                    "id": int(m_id.group(1)),
-                    "ym": m_dt.group(1) if m_dt else "unknown",
-                })
-            return items
+            return parse_page_posts(html)
         except Exception as err:
             last_err = err
     raise RuntimeError(f"抓取频道页面失败: {last_err}")
 
 
-def state_head_id(state: dict | None) -> int:
+def state_head_id(state: dict[str, Any] | None) -> int:
     if not isinstance(state, dict):
         return -1
     head = state.get("head")
@@ -72,184 +158,486 @@ def state_head_id(state: dict | None) -> int:
     return -1
 
 
-def can_persist_split_state() -> bool:
-    if os.environ.get("GITHUB_ACTIONS") != "true":
-        return True
-    if not WORKFLOW_PATH.exists():
-        return True
-    workflow_text = WORKFLOW_PATH.read_text(encoding="utf-8", errors="ignore")
-    return "data/page-index-state.json" in workflow_text
+def normalize_head(raw_head: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    dedup: dict[int, dict[str, Any]] = {}
+    for item in raw_head:
+        if not isinstance(item, dict) or "id" not in item:
+            continue
+        pid = int(item["id"])
+        ym = str(item.get("ym") or "unknown")
+        ymd = str(item.get("ymd") or "")
+        if ymd and ym == "unknown":
+            ym = ymd[:7]
+        entry: dict[str, Any] = {"id": pid, "ym": ym}
+        if ymd:
+            entry["ymd"] = ymd
+        existing = dedup.get(pid)
+        if existing is None or (ymd and not existing.get("ymd")):
+            dedup[pid] = entry
+    return sorted(dedup.values(), key=lambda x: x["id"], reverse=True)
 
 
-def load_index_and_state() -> tuple[dict, dict, bool]:
+def build_public_index(
+    head: list[dict[str, Any]],
+    tail_cursors: list[int],
+    tail_months: dict[str, int],
+    tail_days: dict[str, int],
+    total_posts: int,
+    updated_at: str | None = None,
+    source: str = "kv",
+) -> dict[str, Any]:
+    """Build slim public page index with zero skipped posts across the head/tail seam."""
+    if not head:
+        raise ValueError("head cannot be empty when building public index")
+
+    head_pages = max(1, (len(head) + PAGE_SIZE - 1) // PAGE_SIZE)
+    cursors = [0]
+    for p in range(2, head_pages + 1):
+        cursors.append(int(head[(p - 1) * PAGE_SIZE - 1]["id"]))
+    cursors.extend(int(c) for c in tail_cursors)
+
+    # tail_months/tail_days are stored relative to BASE_HEAD_PAGES (page 11 == first tail page).
+    # When head expands to a seam page (e.g., 214 items -> 11 head pages), shift tail pages cleanly.
+    tail_shift = head_pages - BASE_HEAD_PAGES
+    min_tail_page = head_pages + 1
+    max_page = len(cursors)
+
+    months: dict[str, int] = {}
+    days: dict[str, int] = {}
+
+    for idx, item in enumerate(head):
+        pg = min(head_pages, idx // PAGE_SIZE + 1)
+        ym = str(item.get("ym") or "unknown")
+        if ym and ym != "unknown" and ym not in months:
+            months[ym] = pg
+        ymd = str(item.get("ymd") or "")
+        if ymd and ymd not in days:
+            days[ymd] = pg
+
+    for ym, pg in sorted(tail_months.items(), key=lambda kv: kv[0], reverse=True):
+        if ym not in months and ym != "unknown":
+            adjusted = max(min_tail_page, min(max_page, int(pg) + tail_shift))
+            months[ym] = adjusted
+
+    for ymd, pg in sorted(tail_days.items(), key=lambda kv: kv[0], reverse=True):
+        if ymd not in days and re.fullmatch(r"\d{4}-\d{2}-\d{2}", ymd):
+            adjusted = max(min_tail_page, min(max_page, int(pg) + tail_shift))
+            days[ymd] = adjusted
+
+    ordered_months = dict(sorted(months.items(), key=lambda kv: kv[0], reverse=True))
+    ordered_days = dict(sorted(days.items(), key=lambda kv: kv[0], reverse=True))
+
+    return {
+        "version": 2,
+        "updated_at": updated_at or utc_now_iso(),
+        "source": source,
+        "total_posts": max(len(head), int(total_posts)),
+        "total_pages": len(cursors),
+        "latest_id": int(head[0]["id"]),
+        "cursors": cursors,
+        "months": ordered_months,
+        "days": ordered_days,
+    }
+
+
+def apply_head_sync(
+    head: list[dict[str, Any]],
+    tail_cursors: list[int],
+    tail_months: dict[str, int],
+    tail_days: dict[str, int],
+    total_posts: int,
+    fetched_items: list[dict[str, Any]],
+    fetched_min_id: int | None,
+    reconcile_deletions: bool = False,
+) -> tuple[list[dict[str, Any]], list[int], dict[str, int], dict[str, int], int, int, int, int]:
+    """
+    Merge freshly fetched top pages into state.
+
+    Returns:
+      (head, tail_cursors, tail_months, tail_days, total_posts, added, deleted, enriched)
+    """
+    head = normalize_head(head)
+    tail_cursors = [int(c) for c in tail_cursors]
+    tail_months = {str(k): int(v) for k, v in tail_months.items()}
+    tail_days = {str(k): int(v) for k, v in tail_days.items()}
+
+    if not head:
+        raise ValueError("增量状态缺少 head，无法增量同步。")
+
+    fetched_map: dict[int, dict[str, Any]] = {}
+    for item in fetched_items:
+        pid = int(item["id"])
+        ym = str(item.get("ym") or "unknown")
+        ymd = str(item.get("ymd") or "")
+        if ymd and ym == "unknown":
+            ym = ymd[:7]
+        entry: dict[str, Any] = {"id": pid, "ym": ym}
+        if ymd:
+            entry["ymd"] = ymd
+        existing = fetched_map.get(pid)
+        if existing is None or (ymd and not existing.get("ymd")):
+            fetched_map[pid] = entry
+
+    last_known_id = int(head[0]["id"])
+    old_anchor_id = int(head[-1]["id"]) if tail_cursors else None
+    existing_by_id = {int(item["id"]): item for item in head}
+
+    added = 0
+    deleted = 0
+    enriched = 0
+
+    new_entries: list[dict[str, Any]] = []
+    for pid in sorted(fetched_map.keys(), reverse=True):
+        fresh = fetched_map[pid]
+        if pid > last_known_id:
+            new_entries.append(fresh)
+            added += 1
+        elif pid in existing_by_id:
+            old_item = existing_by_id[pid]
+            if fresh.get("ymd") and old_item.get("ymd") != fresh.get("ymd"):
+                old_item["ymd"] = fresh["ymd"]
+                old_item["ym"] = fresh["ym"]
+                enriched += 1
+            elif fresh.get("ym") != "unknown" and old_item.get("ym") == "unknown":
+                old_item["ym"] = fresh["ym"]
+                enriched += 1
+
+    # Reconcile deleted posts strictly inside the fetched ID range.
+    if reconcile_deletions and fetched_min_id is not None and fetched_map:
+        fetched_max_id = max(fetched_map.keys())
+        kept_head: list[dict[str, Any]] = []
+        for item in head:
+            pid = int(item["id"])
+            in_range = fetched_min_id <= pid <= fetched_max_id
+            if in_range and pid not in fetched_map:
+                deleted += 1
+                continue
+            kept_head.append(item)
+        if kept_head:
+            head = kept_head
+        # Keep tail_cursors[0] aligned if the previous anchor post itself was deleted.
+        if tail_cursors and old_anchor_id is not None and head[-1]["id"] != old_anchor_id:
+            if tail_cursors[0] == old_anchor_id:
+                tail_cursors[0] = int(head[-1]["id"])
+
+    if new_entries:
+        head = new_entries + head
+
+    head = normalize_head(head)
+
+    while len(head) >= HEAD_LIMIT + PAGE_SIZE:
+        dropped = head[-PAGE_SIZE:]
+        head = head[:-PAGE_SIZE]
+        tail_cursors.insert(0, int(head[-1]["id"]))
+
+        new_tail_months: dict[str, int] = {}
+        for item in dropped:
+            ym = str(item.get("ym") or "unknown")
+            if ym != "unknown" and ym not in new_tail_months:
+                new_tail_months[ym] = BASE_HEAD_PAGES + 1
+        for ym, pg in tail_months.items():
+            if ym not in new_tail_months:
+                new_tail_months[ym] = pg + 1
+        tail_months = new_tail_months
+
+        new_tail_days: dict[str, int] = {}
+        for item in dropped:
+            ymd = str(item.get("ymd") or "")
+            if ymd and ymd not in new_tail_days:
+                new_tail_days[ymd] = BASE_HEAD_PAGES + 1
+        for ymd, pg in tail_days.items():
+            if ymd not in new_tail_days:
+                new_tail_days[ymd] = pg + 1
+        tail_days = new_tail_days
+
+    total_posts = max(len(head), int(total_posts) + added - deleted)
+    return head, tail_cursors, tail_months, tail_days, total_posts, added, deleted, enriched
+
+
+def fetch_top_pages(
+    channel: str,
+    last_known_id: int,
+    reconcile_until_id: int | None = None,
+    max_pages: int = MAX_FETCH_PAGES,
+) -> tuple[list[dict[str, Any]], int | None, bool]:
+    """
+    Fetch top pages from Telegram.
+
+    Returns (items, fetched_min_id, reached_target).
+    """
+    collected: list[dict[str, Any]] = []
+    before: int | None = None
+    target_id = reconcile_until_id if reconcile_until_id is not None else last_known_id
+    reached_target = False
+    overall_min_id: int | None = None
+
+    for page_idx in range(max_pages):
+        if page_idx > 0:
+            time.sleep(REQUEST_INTERVAL_SECONDS)
+        page_items = fetch_page_posts(channel, before)
+        if not page_items:
+            reached_target = True
+            break
+
+        page_min = min(item["id"] for item in page_items)
+        overall_min_id = page_min if overall_min_id is None else min(overall_min_id, page_min)
+        collected.extend(page_items)
+
+        if page_min <= target_id:
+            reached_target = True
+            break
+        if before is not None and page_min >= before:
+            break
+        before = page_min
+
+    return collected, overall_min_id, reached_target
+
+
+def backfill_tail_days(
+    channel: str,
+    tail_cursors: list[int],
+    existing_tail_days: dict[str, int],
+) -> dict[str, int]:
+    """Populate tail_days (stored relative to BASE_HEAD_PAGES) by scanning tail cursor pages."""
+    merged: dict[str, int] = dict(existing_tail_days)
+    total = len(tail_cursors)
+    if total == 0:
+        return merged
+
+    print(f"开始回填历史按日索引：共 {total} 个尾段页（并发 {BACKFILL_WORKERS}）...")
+    found: list[tuple[int, list[dict[str, Any]]]] = []
+
+    def worker(idx: int, cursor_id: int) -> tuple[int, list[dict[str, Any]]]:
+        items = fetch_page_posts(channel, before=cursor_id)
+        return idx, items
+
+    with ThreadPoolExecutor(max_workers=BACKFILL_WORKERS) as pool:
+        futures = {pool.submit(worker, idx, cid): idx for idx, cid in enumerate(tail_cursors)}
+        done_count = 0
+        for fut in as_completed(futures):
+            done_count += 1
+            idx, items = fut.result()
+            found.append((idx, items))
+            if done_count % 200 == 0 or done_count == total:
+                print(f"  进度: {done_count}/{total}")
+
+    # Process from newest tail page (idx 0 -> page BASE_HEAD_PAGES + 1) to oldest.
+    found.sort(key=lambda pair: pair[0])
+    for idx, items in found:
+        rel_page = BASE_HEAD_PAGES + 1 + idx
+        for item in sorted(items, key=lambda x: x["id"], reverse=True):
+            ymd = str(item.get("ymd") or "")
+            if ymd and ymd not in merged:
+                merged[ymd] = rel_page
+
+    print(f"历史按日索引回填完成：共 {len(merged)} 个日期锚点。")
+    return merged
+
+
+def comparable_public(payload: dict[str, Any]) -> dict[str, Any]:
+    return {k: v for k, v in payload.items() if k not in ("updated_at", "source")}
+
+
+def load_local_seed() -> tuple[dict[str, Any], dict[str, Any] | None]:
     data = json.loads(INDEX_PATH.read_text(encoding="utf-8")) if INDEX_PATH.exists() else {}
     file_state = json.loads(STATE_PATH.read_text(encoding="utf-8")) if STATE_PATH.exists() else None
     inline_state = data.get("state") if isinstance(data.get("state"), dict) else None
+    if state_head_id(inline_state) > state_head_id(file_state):
+        return data, inline_state
+    return data, file_state
 
-    file_id = state_head_id(file_state)
-    inline_id = state_head_id(inline_state)
 
-    if file_id < 0 and inline_id < 0:
+def load_active_index_and_state(
+    kv: CloudflareKvClient | None,
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any] | None, dict[str, Any] | None, str]:
+    local_data, local_state = load_local_seed()
+    kv_public = kv.get_json(KV_PUBLIC_KEY) if kv else None
+    kv_state = kv.get_json(KV_STATE_KEY) if kv else None
+
+    kv_id = state_head_id(kv_state)
+    local_id = state_head_id(local_state)
+
+    if kv_id < 0 and local_id < 0:
         print(
-            f"Error: 找不到 {STATE_PATH}，且 {INDEX_PATH} 中不包含有效 state，无法增量同步。",
+            f"Error: Cloudflare KV 与本地 {STATE_PATH} 均无有效 state，无法增量同步。",
             file=sys.stderr,
         )
         sys.exit(1)
 
-    if inline_id > file_id:
-        return data, inline_state, True
+    if kv_id >= local_id and kv_state is not None:
+        return (kv_public or local_data), kv_state, kv_public, kv_state, "kv"
+    return local_data, local_state, kv_public, kv_state, "seed"
 
-    return data, file_state, bool(inline_state is not None)
+
+def should_reconcile_head(explicit_flag: bool) -> bool:
+    if explicit_flag:
+        return True
+    env_flag = (os.environ.get("RECONCILE_HEAD") or "").strip().lower()
+    if env_flag in ("1", "true", "yes"):
+        return True
+    # Run full head deletion check ~twice per hour on scheduled 5-min ticks.
+    minute = datetime.now(timezone.utc).minute
+    return minute in (2, 3, 4, 32, 33, 34)
 
 
-def write_outputs(public_index: dict, state_payload: dict, split_mode: bool) -> None:
+def write_local_files(public_index: dict[str, Any], state_payload: dict[str, Any]) -> None:
     INDEX_PATH.parent.mkdir(parents=True, exist_ok=True)
-    if split_mode:
-        STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-        STATE_PATH.write_text(
-            json.dumps(state_payload, ensure_ascii=False, separators=(",", ":")),
-            encoding="utf-8",
-        )
-        INDEX_PATH.write_text(
-            json.dumps(public_index, ensure_ascii=False, separators=(",", ":")),
-            encoding="utf-8",
-        )
-    else:
-        combined = {**public_index, "state": state_payload}
-        INDEX_PATH.write_text(
-            json.dumps(combined, ensure_ascii=False, separators=(",", ":")),
-            encoding="utf-8",
-        )
+    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    STATE_PATH.write_text(
+        json.dumps(state_payload, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
+    INDEX_PATH.write_text(
+        json.dumps(public_index, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Incremental Telegram BroadcastChannel page index sync")
+    parser.add_argument(
+        "--mode",
+        choices=("auto", "kv", "file"),
+        default="auto",
+        help="Output target: Cloudflare KV, local files, or auto-detect from env.",
+    )
+    parser.add_argument(
+        "--reconcile-head",
+        action="store_true",
+        help="Rescan full head window to drop deleted posts and enrich YYYY-MM-DD dates.",
+    )
+    parser.add_argument(
+        "--backfill-days",
+        action="store_true",
+        help="Backfill historical YYYY-MM-DD day anchors across all tail pages.",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Fetch and compute index without writing to KV or local files.",
+    )
+    return parser.parse_args()
 
 
 def main() -> None:
+    args = parse_args()
     channel = get_channel()
-    data, state, has_inline_state = load_index_and_state()
-    split_mode = can_persist_split_state()
 
-    if not split_mode:
+    cf_token = (os.environ.get("CLOUDFLARE_API_TOKEN") or "").strip()
+    cf_account = (os.environ.get("CLOUDFLARE_ACCOUNT_ID") or "").strip()
+    cf_ns = detect_kv_namespace_id()
+    has_kv_env = bool(cf_token and cf_account and cf_ns)
+
+    use_kv = args.mode == "kv" or (args.mode == "auto" and has_kv_env)
+    if args.mode == "kv" and not has_kv_env:
         print(
-            "Warning: .github/workflows/update-page-index.yml 尚未将 data/page-index-state.json 加入 git add，"
-            "本次暂回退为单文件写入以避免状态丢失。",
+            "Error: 缺少 Cloudflare KV 环境变量，请配置 CLOUDFLARE_API_TOKEN、CLOUDFLARE_ACCOUNT_ID（及可选 CLOUDFLARE_KV_NAMESPACE_ID）。",
             file=sys.stderr,
         )
+        sys.exit(1)
 
-    head: list[dict] = list(state.get("head") or [])
-    tail_cursors: list[int] = list(state.get("tail_cursors") or [])
-    tail_months: dict[str, int] = dict(state.get("tail_months") or {})
+    kv = CloudflareKvClient(cf_account, cf_ns, cf_token) if use_kv else None
+
+    data, state, kv_public, kv_state, origin = load_active_index_and_state(kv)
+    head = normalize_head(list(state.get("head") or []))
+    tail_cursors = [int(c) for c in (state.get("tail_cursors") or [])]
+    tail_months = {str(k): int(v) for k, v in (state.get("tail_months") or {}).items()}
+    tail_days = {str(k): int(v) for k, v in (state.get("tail_days") or {}).items()}
 
     if not head:
         print("Error: 增量状态缺少 head，无法增量同步。", file=sys.stderr)
         sys.exit(1)
 
     last_known_id = int(head[0]["id"])
-    collected: dict[int, str] = {}
-    before: int | None = None
+    do_reconcile = should_reconcile_head(args.reconcile_head)
+    missing_ymd_count = sum(1 for item in head if not item.get("ymd"))
+    if missing_ymd_count > 0:
+        # Automatically enrich head entries that came from legacy {id, ym}-only state.
+        do_reconcile = True
 
-    for page_idx in range(MAX_FETCH_PAGES):
-        if page_idx > 0:
-            time.sleep(REQUEST_INTERVAL_SECONDS)
-        page_items = fetch_page_posts(channel, before)
-        if not page_items:
-            break
+    reconcile_until_id = int(head[-1]["id"]) if do_reconcile else None
+    max_pages = RECONCILE_MAX_PAGES if do_reconcile else MAX_FETCH_PAGES
 
-        min_id = min(item["id"] for item in page_items)
-        for item in page_items:
-            if item["id"] > last_known_id:
-                collected[item["id"]] = item["ym"]
-
-        if min_id <= last_known_id:
-            break
-        if before is not None and min_id >= before:
-            break
-        before = min_id
-
-    existing_ids = {int(item["id"]) for item in head}
-    new_posts = [
-        {"id": mid, "ym": collected[mid]}
-        for mid in sorted(collected.keys(), reverse=True)
-        if mid not in existing_ids
-    ]
-
-    if not new_posts:
-        if split_mode and (has_inline_state or not STATE_PATH.exists()):
-            cursors = list(data.get("cursors") or [])
-            months = dict(data.get("months") or {})
-            total_posts = int(data.get("total_posts", len(head)))
-            write_outputs(
-                {
-                    "total_posts": total_posts,
-                    "total_pages": len(cursors),
-                    "latest_id": last_known_id,
-                    "cursors": cursors,
-                    "months": months,
-                },
-                {
-                    "head": head,
-                    "tail_cursors": tail_cursors,
-                    "tail_months": tail_months,
-                },
-                split_mode=True,
-            )
-            print(f"已完成索引状态拆分迁移（最新已索引 ID: {last_known_id}）。")
-        else:
-            print(f"频道 @{channel} 暂无新动态（最新已索引 ID: {last_known_id}）。")
+    fetched_items, fetched_min_id, _ = fetch_top_pages(
+        channel=channel,
+        last_known_id=last_known_id,
+        reconcile_until_id=reconcile_until_id,
+        max_pages=max_pages,
+    )
+    if not fetched_items:
+        print("Warning: Telegram 返回为空，跳过本次更新以保护索引。", file=sys.stderr)
         return
 
-    head = new_posts + head
-    base_head_pages = HEAD_LIMIT // PAGE_SIZE
+    base_total = int(data.get("total_posts", len(head)))
+    head, tail_cursors, tail_months, tail_days, total_posts, added, deleted, enriched = apply_head_sync(
+        head=head,
+        tail_cursors=tail_cursors,
+        tail_months=tail_months,
+        tail_days=tail_days,
+        total_posts=base_total,
+        fetched_items=fetched_items,
+        fetched_min_id=fetched_min_id,
+        reconcile_deletions=do_reconcile,
+    )
 
-    while len(head) >= HEAD_LIMIT + PAGE_SIZE:
-        dropped = head[-PAGE_SIZE:]
-        head = head[:-PAGE_SIZE]
-        tail_cursors.insert(0, int(head[-1]["id"]))
-        new_tail_months: dict[str, int] = {}
-        for item in dropped:
-            ym = item["ym"]
-            if ym not in new_tail_months:
-                new_tail_months[ym] = base_head_pages + 1
-        for ym, pg in tail_months.items():
-            if ym not in new_tail_months:
-                new_tail_months[ym] = pg + 1
-        tail_months = new_tail_months
+    backfill_flag = args.backfill_days or (os.environ.get("BACKFILL_DAYS") or "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+    )
+    backfilled = False
+    if backfill_flag:
+        before_days = len(tail_days)
+        tail_days = backfill_tail_days(channel, tail_cursors, tail_days)
+        backfilled = len(tail_days) != before_days
 
-    if tail_cursors:
-        head_pages = base_head_pages
-        cursors = [0]
-        for p in range(2, head_pages + 1):
-            cursors.append(int(head[(p - 1) * PAGE_SIZE - 1]["id"]))
-        cursors.extend(tail_cursors)
-    else:
-        head_pages = max(1, (len(head) + PAGE_SIZE - 1) // PAGE_SIZE)
-        cursors = [0]
-        for p in range(2, head_pages + 1):
-            cursors.append(int(head[(p - 1) * PAGE_SIZE - 1]["id"]))
-
-    months: dict[str, int] = {}
-    for idx, item in enumerate(head):
-        ym = item["ym"]
-        if ym not in months:
-            months[ym] = min(head_pages, idx // PAGE_SIZE + 1)
-    for ym, pg in tail_months.items():
-        if ym not in months:
-            months[ym] = pg
-
-    total_posts = int(data.get("total_posts", len(head))) + len(new_posts)
-    public_index = {
-        "total_posts": total_posts,
-        "total_pages": len(cursors),
-        "latest_id": int(head[0]["id"]),
-        "cursors": cursors,
-        "months": months,
-    }
+    source_label = "kv" if use_kv else "static"
+    public_index = build_public_index(
+        head=head,
+        tail_cursors=tail_cursors,
+        tail_months=tail_months,
+        tail_days=tail_days,
+        total_posts=total_posts,
+        source=source_label,
+    )
     state_payload = {
         "head": head,
         "tail_cursors": tail_cursors,
         "tail_months": tail_months,
+        "tail_days": tail_days,
     }
 
-    write_outputs(public_index, state_payload, split_mode=split_mode)
-    print(f"增量同步完成：新增 {len(new_posts)} 条动态，当前共 {total_posts} 条 / {len(cursors)} 页。")
+    changed_public = (kv_public is None) if use_kv else True
+    if use_kv and kv_public is not None:
+        changed_public = comparable_public(public_index) != comparable_public(kv_public)
+
+    changed_state = (kv_state is None) if use_kv else True
+    if use_kv and kv_state is not None:
+        changed_state = state_payload != kv_state
+
+    summary = (
+        f"频道 @{channel}（来源: {origin}，mode: {'kv' if use_kv else 'file'}，"
+        f"reconcile={do_reconcile}）：新增 {added}，删除 {deleted}，补全日期 {enriched}，"
+        f"当前 {total_posts} 条 / {public_index['total_pages']} 页 / "
+        f"{len(public_index['months'])} 月 / {len(public_index['days'])} 日。"
+    )
+
+    if args.dry_run:
+        print(f"[DRY-RUN] {summary} (public_changed={changed_public}, state_changed={changed_state})")
+        return
+
+    if use_kv and kv is not None:
+        if not changed_public and not changed_state and not backfilled:
+            print(f"无变更，跳过写入 KV。{summary}")
+            return
+        if changed_public or backfilled:
+            kv.put_json(KV_PUBLIC_KEY, public_index)
+        if changed_state or backfilled:
+            kv.put_json(KV_STATE_KEY, state_payload)
+        print(f"KV 写入完成。{summary}")
+    else:
+        write_local_files(public_index, state_payload)
+        print(f"本地文件写入完成。{summary}")
 
 
 if __name__ == "__main__":
