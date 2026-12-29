@@ -7,7 +7,8 @@
     Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   let pageIndexPromise = null;
-  function getPageIndex() {
+    function getPageIndex() {
+    if (!pageIndexPromise) {
       pageIndexPromise = fetch('/api/page-index.json')
         .then(res => (res.ok ? res.json() : null))
         .then(data => (data && Array.isArray(data.cursors) ? data : fetch('/page-index.json').then(r => (r.ok ? r.json() : null))))
@@ -1074,7 +1075,10 @@
         }
       });
 
-      row2.append(numBox, goBtn, select, dateInput);
+           row2.append(numBox, goBtn, select, dateInput);
+      bar.append(row1, row2);
+      pagerHost.replaceWith(bar);
+    } catch (_) {}
   }
 
   // === 11. 页头「随机漫步 / 去年同月」入口（紧贴导航栏刷新按钮右侧） ===
