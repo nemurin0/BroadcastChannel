@@ -1619,7 +1619,8 @@ a[rel="next"]:hover svg {
 }
 
 .kawaii-pg-go,
-.kawaii-pg-select {
+.kawaii-pg-select,
+.kawaii-pg-date {
   height: 34px;
   border-radius: 999px !important;
   border: var(--kw-ctrl-border) !important;
@@ -1652,7 +1653,17 @@ a[rel="next"]:hover svg {
   background-position: right 12px center !important;
   background-size: 12px 12px !important;
 }
+.kawaii-pg-date {
+  padding: 0 12px !important;
+  background-color: var(--kw-ctrl-bg) !important;
+  color-scheme: light dark;
+}
 
+.kawaii-pg-date:hover,
+.kawaii-pg-date:focus {
+  border-color: var(--kw-ctrl-hover-border) !important;
+  color: var(--kw-ctrl-hover-color) !important;
+}
 /* 返回顶部按钮 */
 #back-to-top,
 .back-to-top,
